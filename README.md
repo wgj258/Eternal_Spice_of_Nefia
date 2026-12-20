@@ -19,22 +19,27 @@
 
 产物：`build/libs/nefya_eternal_recipe-0.1.0-forge+mc1.20.1.jar`
 
-### 可选联动模组（必须自行准备）
+### 可选联动模组（自动下载，无需手动准备）
 
-本模组对以下模组做**软兼容**，它们只作为 `compileOnly` 编译依赖，**不会打进发布 jar**，
-也**不随本仓库分发**（版权归各自作者）。如果你要自己编译，请把它们放进 `libs/`：
+本模组对以下模组做**软兼容**。它们只是 `compileOnly` 编译依赖，**不会打进发布 jar**，
+也**不随本仓库分发**（版权归各自作者）；`build.gradle` 会在首次编译时自动从
+Modrinth Maven / CurseMaven 下载：
 
-| 文件 | 模组 | 版本 |
+| 模组 | 版本 | 来源 |
 | --- | --- | --- |
-| `FarmersDelight-1.20.1-1.3.4.jar` | 农夫乐事 | 1.20.1-1.3.4 |
-| `kaleidoscopecookery-1.7.0-forge+mc1.20.1.jar` | 森罗物语：厨房 | 1.7.0 |
-| `kaleidoscopetavern-1.2.0-forge+mc1.20.1.jar` | 森罗物语：酒馆 | 1.2.0 |
-| `CrockPot-1.20.1-1.1.1-release.jar` | CrockPot | 1.1.1 |
-| `tacz-forge-1.20.1-1.2.0-hotfix2.jar` | TACZ | 1.2.0-hotfix2 |
+| 农夫乐事 Farmer's Delight | 1.20.1-1.3.4 | Modrinth |
+| 森罗物语：厨房 Kaleidoscope Cookery | 1.7.0-forge+mc1.20.1 | Modrinth |
+| 森罗物语：酒馆 Kaleidoscope Tavern | 1.2.0-forge+mc1.20.1 | Modrinth |
+| CrockPot | 1.20.1-1.1.1 | CurseMaven（CF 404523 / 6681767） |
+| TACZ Timeless and Classics Zero | 1.2.0-hotfix2 | CurseMaven（CF 1028108 / 10115732） |
 
-缺少这些 jar 时 `compileJava` 会失败（兼容 Mixin 直接引用其类）。若你不需要兼容层，
-可以删除 `src/main/java/com/nefya/eternalrecipe/mixin/compat/`、
-`compat/CompatSelfCheck.java`、`compat/tacz/`，并从两个 mixin 配置里移除对应条目。
+首次构建需要联网，约下载 76 MB（TACZ 单个 65 MB）。之后走 Gradle 缓存，可离线构建。
+已实测：清空 Gradle 缓存且删除 `libs/` 的全新环境下，`compileJava` 约 7 分钟可完成。
+
+如果你有本地副本，放进 `libs/` 即可，本地 jar 与远程坐标同时参与编译，互不冲突。
+若你完全不需要兼容层，可以删除 `src/main/java/com/nefya/eternalrecipe/mixin/compat/`、
+`compat/CompatSelfCheck.java`、`compat/tacz/`，并从两个 mixin 配置里移除对应条目，
+再删掉 `build.gradle` 里的 `compatMods` 列表即可完全离线构建。
 
 `third_party_src/` 只是本地阅读用的第三方源码参考，同样不随仓库分发。
 

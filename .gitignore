@@ -16,9 +16,9 @@ run-compat/
 run-*/
 
 # ---- Optional compat mod jars ----
-# Third-party mod jars used as compileOnly dependencies for the optional integrations.
-# They are NOT redistributable, so they are not tracked. See README "构建" for the exact
-# list and versions; put them in libs/ before building.
+# Third-party mod jars. They are NOT redistributable, so they are not tracked. Gradle now
+# downloads the pinned versions automatically (see build.gradle "compatMods"), so libs/ is
+# only needed if you want to compile against local copies instead.
 libs/
 
 # Reference copies of third-party mod sources (local reading only, never published)
