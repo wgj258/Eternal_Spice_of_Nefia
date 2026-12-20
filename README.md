@@ -273,6 +273,22 @@ priority = 100
   - `irons_spellbooks:spell_power` 上 `ADD_MULTIPLIED_TOTAL` 每级 +0.5%；
   - `ars_nouveau:perk.max_mana` 上 `ADD_MULTIPLIED_TOTAL` 每级 +2.5%，会参与新生魔艺最终最大魔力计算；
   - 附魔台：在 `EnchantmentMenu` 计算费用和实际抽取附魔时，把玩家等级对应的附魔能力并入物品附魔能力；满级 +15，钻石基础10 → 25。附魔能力是整数，每级 0.75 按四舍五入到整数（满级正好15）。
+
+**铁魔法与新生魔艺的兼容方式**：这两个模组不参与编译，也没有 Mixin 或硬引用。
+`NutrientEffects.updateOptional()` 通过 `BuiltInRegistries.ATTRIBUTE.getOptional(属性ID)` 动态查找，
+找不到就静默跳过，因此不装完全不影响功能，装了才生效。
+
+| 属性 ID | 运算 | 每级默认 | 效果 |
+| --- | --- | --- | --- |
+| `irons_spellbooks:max_mana` | `ADD_MULTIPLIED_TOTAL` | +2.5% | 最大魔力 |
+| `irons_spellbooks:spell_power` | `ADD_MULTIPLIED_TOTAL` | +0.5% | 全法术强度 |
+| `ars_nouveau:perk.max_mana` | `ADD_MULTIPLIED_TOTAL` | +2.5% | 最大魔力，参与新生魔艺最终数值计算 |
+
+满级（默认 Lv20）时最大魔力 +50%、铁魔法全法术强度 +10%。两者共用同一个
+`max_mana_percent` 配置项，同时安装时都会获得最大魔力加成——这是刻意设计
+（魔力属性对两种施法体系都该有效），不是重复计算。属性 ID 动态查找的好处是模组升级后
+只要 ID 不变就继续生效，属性消失时旧修正会被清掉、不残留。
+
 - 魅力：村民 `startTrading` 后对本次交易本次购买主成本按实际配置折扣调价；停止交易时原版会重置价格。当前适配普通村民；流浪商人的价格机制不同，未在本次范围。
 
 所有 AttributeModifier 都只加在临时修正上，不直接改基础属性；玩家死亡重生/切换维度/配置重载后重新应用。
