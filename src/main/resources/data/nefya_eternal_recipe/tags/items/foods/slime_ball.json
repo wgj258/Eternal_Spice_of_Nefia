@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "#c:slime_balls", "required": false },
+    { "id": "#c:slimeballs", "required": false },
+    { "id": "minecraft:slime_ball", "required": false }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:carrot",
+    "minecraft:golden_carrot",
+    "minecraft:potato",
+    "minecraft:beetroot",
+    {
+      "id": "#forge:crops",
+      "required": false
+    },
+    {
+      "id": "#forge:vegetables",
+      "required": false
+    },
+    {
+      "id": "#forge:vegetables/carrot",
+      "required": false
+    },
+    {
+      "id": "#forge:vegetables/potato",
+      "required": false
+    },
+    {
+      "id": "#forge:vegetables/beetroot",
+      "required": false
+    },
+    {
+      "id": "#forge:crops/cabbage",
+      "required": false
+    }
+  ]
+}

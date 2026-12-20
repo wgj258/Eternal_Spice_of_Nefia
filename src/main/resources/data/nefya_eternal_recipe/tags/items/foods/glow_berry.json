@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:glow_berries",
+    { "id": "#c:foods/glow_berry", "required": false }
+  ]
+}

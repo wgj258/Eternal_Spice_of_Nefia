@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:beef",
+    "minecraft:cooked_beef",
+    { "id": "#c:foods/raw_beef", "required": false },
+    { "id": "#c:foods/cooked_beef", "required": false }
+  ]
+}

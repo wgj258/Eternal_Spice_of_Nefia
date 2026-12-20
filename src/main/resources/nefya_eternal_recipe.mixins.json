@@ -1,0 +1,22 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.nefya.eternalrecipe.mixin",
+  "refmap": "nefya_eternal_recipe.refmap.json",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "AbstractCookingRecipeMixin",
+    "BlockItemPlacementMixin",
+    "BlockDropResourcesMixin",
+    "CraftingResultPreviewMixin",
+    "CakeBlockMixin",
+    "EnchantmentHelperMixin",
+    "EnchantmentMenuMixin",
+    "PlayerEatMixin",
+    "SingleItemRecipeMixin",
+    "VillagerDiscountMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

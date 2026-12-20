@@ -1,0 +1,38 @@
+# ---- Gradle / build output ----
+build/
+.gradle/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Local Gradle caches created for this host (ForgeGradle needs a writable home here)
+gradle-home/
+gradle-tmp/
+.gradle-forge-home/
+
+# ---- Development run directory ----
+# Created by `runClient` / `runServer` / `runGameTestServer`; contains worlds, logs and
+# local config that must never be published.
+run/
+run-compat/
+run-*/
+
+# ---- Optional compat mod jars ----
+# Third-party mod jars used as compileOnly dependencies for the optional integrations.
+# They are NOT redistributable, so they are not tracked. See README "构建" for the exact
+# list and versions; put them in libs/ before building.
+libs/
+
+# Reference copies of third-party mod sources (local reading only, never published)
+third_party_src/
+
+# ---- Local logs / temporary evidence ----
+*.log
+!verification/**/*.log
+
+# ---- IDE / OS ----
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,114 @@
+plugins {
+    id 'java'
+    id 'idea'
+    id 'net.minecraftforge.gradle' version '[6.0,6.2)'
+    id 'org.spongepowered.mixin' version '0.7.+'
+}
+
+version = "${mod_version}-forge+mc${minecraft_version}"
+group = mod_group_id
+base { archivesName = mod_id }
+
+// Forge 1.20.1 toolchain. On this host D:\JDK17 is the Medium-integrity JDK; the
+// JDK copy under the workspace is Low-integrity and cannot reopen zipfs outputs.
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+sourceSets {
+    main {
+        java {
+            // GameTests are compiled for runGameTestServer in development and excluded from
+            // the production jar below.
+        }
+    }
+}
+
+minecraft {
+    mappings channel: mapping_channel, version: mapping_version
+    copyIdeResources = true
+    runs {
+        client {
+            workingDirectory project.file('run')
+            property 'forge.logging.console.level', 'info'
+            property 'mixin.env.remapRefMap', 'true'
+            property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
+            if (project.hasProperty('uiCheck')) {
+                property 'nefya.uiCheck', 'true'
+                args '--quickPlaySingleplayer', 'nefya_ui_test'
+            }
+            mods { "${mod_id}" { source sourceSets.main } }
+        }
+        server {
+            workingDirectory project.file(project.hasProperty('compatCheck') ? 'run-compat' : 'run')
+            args '--nogui'
+            property 'forge.logging.console.level', 'info'
+            if (project.hasProperty('compatCheck')) {
+                property 'nefya.compatCheck', 'true'
+                if (project.hasProperty('auditFoods')) property 'nefya.auditFoods', 'true'
+            }
+            mods { "${mod_id}" { source sourceSets.main } }
+        }
+        gameTestServer {
+            workingDirectory project.file('run')
+            property 'forge.enabledGameTestNamespaces', mod_id
+            property 'forge.enableGameTest', 'true'
+            mods { "${mod_id}" { source sourceSets.main } }
+        }
+    }
+}
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://maven.minecraftforge.net/' }
+}
+
+mixin {
+    add sourceSets.main, "${mod_id}.refmap.json"
+    config "${mod_id}.mixins.json"
+    config "${mod_id}.compat.mixins.json"
+    debug.verbose = true
+}
+
+dependencies {
+    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+    compileOnly fileTree(dir: 'libs', include: '*.jar')
+    if (project.hasProperty('withCompatMods')) {
+        runtimeOnly fileTree(dir: 'libs', include: '*.jar')
+    }
+}
+
+tasks.named('processResources', ProcessResources).configure {
+    var replaceProperties = [
+            minecraft_version: minecraft_version,
+            minecraft_version_range: minecraft_version_range,
+            forge_version: forge_version,
+            forge_version_range: forge_version_range,
+            loader_version_range: loader_version_range,
+            mod_id: mod_id, mod_name: mod_name, mod_license: mod_license,
+            mod_version: mod_version, mod_authors: mod_authors, mod_description: mod_description,
+    ]
+    inputs.properties replaceProperties
+    filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) {
+        expand replaceProperties + [project: project]
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 17
+}
+
+tasks.withType(Test).configureEach { enabled = false }
+
+tasks.named('jar', Jar).configure {
+    manifest {
+        attributes([
+                "Implementation-Title": project.name,
+                "Implementation-Version": "${version}"
+        ])
+    }
+    finalizedBy 'reobfJar'
+    exclude 'com/nefya/eternalrecipe/gametest/**'
+    // GameTest templates are development-only. 1.20.1 reads data/<ns>/structures (plural).
+    exclude 'data/nefya_eternal_recipe/structures/**'
+}

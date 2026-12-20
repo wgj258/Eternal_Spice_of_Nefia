@@ -1,0 +1,16 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "kaleidoscope_cookery:baozi_plate", "required": false },
+    { "id": "kaleidoscope_cookery:shengjian_mantou_plate", "required": false },
+    { "id": "kaleidoscope_cookery:qingtuan_plate", "required": false },
+    { "id": "kaleidoscope_cookery:sticky_candy_plate", "required": false },
+    { "id": "kaleidoscope_cookery:sticky_rice_cake_plate", "required": false },
+    { "id": "kaleidoscope_cookery:zongzi_plate", "required": false },
+    { "id": "kaleidoscope_cookery:berry_platter", "required": false },
+    { "id": "kaleidoscope_cookery:apple_platter", "required": false },
+    { "id": "kaleidoscope_cookery:tomato_platter", "required": false },
+    { "id": "kaleidoscope_cookery:watermelon_platter", "required": false },
+    { "id": "kaleidoscope_cookery:chorus_fruit_platter", "required": false }
+  ]
+}
