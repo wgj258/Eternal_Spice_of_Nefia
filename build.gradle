@@ -9,8 +9,8 @@ version = "${mod_version}-forge+mc${minecraft_version}"
 group = mod_group_id
 base { archivesName = mod_id }
 
-// Forge 1.20.1 toolchain. On this host D:\JDK17 is the Medium-integrity JDK; the
-// JDK copy under the workspace is Low-integrity and cannot reopen zipfs outputs.
+// Forge 1.20.1 requires a Java 17 toolchain. Gradle resolves one via the foojay
+// resolver declared in settings.gradle if the current JVM is not already 17.
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
 sourceSets {
