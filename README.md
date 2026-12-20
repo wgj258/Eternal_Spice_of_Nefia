@@ -72,7 +72,57 @@ Modrinth Maven / CurseMaven 下载：
 - 森罗物语：酒馆 **1.2.0-forge+mc1.20.1**：木桶、调酒器、压榨桶。
 - Crockpot **1.1.1 (mc1.20.1 release)**：炖锅四格食材动态合并及 1.20.1 作物词条。
 - TACZ **1.2.0-hotfix2 forge-1.20.1**：枪械直接命中感知倍率。
-- 可选魔法属性：铁魔法与新生魔艺仍按属性注册表存在时软兼容。
+- 铁魔法 **irons_spellbooks**：魔力属性驱动最大魔力与全法术强度。
+- 新生魔艺 **ars_nouveau**：魔力属性驱动最大魔力。
+
+### 铁魔法与新生魔艺（魔力属性的作用对象）
+
+这两个模组**不参与编译**，也没有任何 Mixin 或硬引用。实现方式是
+`NutrientEffects.updateOptional()` 按属性注册表查找属性 ID，找不到就静默跳过：
+
+```java
+Optional<Attribute> attribute = BuiltInRegistries.ATTRIBUTE.getOptional(attrId);
+if (attribute.isEmpty()) return;   // 模组不在，直接跳过
+```
+
+因此两者都是纯粹的软兼容：**不装不影响任何功能，装了才生效**，也不会因为它们缺席而报错。
+
+魔力等级带来的加成（默认每级，可在 `growth.toml` 的 `[growth.magic.bonuses]` 调整）：
+
+| 属性 ID | 运算 | 每级默认 | 效果 |
+| --- | --- | --- | --- |
+| `irons_spellbooks:max_mana` | `ADD_MULTIPLIED_TOTAL` | +2.5% | 最大魔力 |
+| `irons_spellbooks:spell_power` | `ADD_MULTIPLIED_TOTAL` | +0.5% | 全法术强度 |
+| `ars_nouveau:perk.max_mana` | `ADD_MULTIPLIED_TOTAL` | +2.5% | 最大魔力，参与新生魔艺最终数值计算 |
+
+满级（默认 Lv20）时：最大魔力 +50%、铁魔法全法术强度 +10%。
+
+注意几点：
+
+- **只加临时属性修正**，不改基础值。玩家死亡重生、切换维度、配置重载后都会重新应用。
+- 两个模组共用同一个 `max_mana_percent` 配置项，所以同时安装时两者都会获得最大魔力加成，
+  这是刻意设计（魔力属性对两种施法体系都该有效），不是重复计算 bug。
+- 属性 ID 用 `BuiltInRegistries.ATTRIBUTE` 动态查找而非编译期常量，所以模组改名或换版本时
+  只要属性 ID 不变就继续生效；属性不存在时旧修正会被清掉，不会残留。
+- 除魔力外，铁魔法的「法术强度」同样按倍率作用于其伤害计算；新生魔艺只吃最大魔力一项。
+
+## 属性接入（全部八项）
+
+- 力量：`minecraft:attack_damage` 上的临时 `ADD_MULTIPLIED_TOTAL` 修正。
+- 体质：`minecraft:armor_toughness` 上的临时 `ADD_VALUE` 修正。
+- 灵巧：`minecraft:movement_speed` 上的临时 `ADD_MULTIPLIED_TOTAL` 修正。
+- 感知：玩家拥有的箭、弩箭、投掷三叉戟（`AbstractArrow`）命中时按倍率增加伤害；法术/火焰弹等不算。
+  安装 TACZ 时，通过 `EntityHurtByGunEvent.Pre` 对玩家枪械直接命中套用同一倍率（满级默认 +30%），
+  爆头倍率在其后相乘，不额外放大爆炸溅射；箭类与枪械不会重复计算。
+- 学习：`PlayerXpEvent.XpChange`，只乘原版经验值，不影响食养点。
+- 意志：`LivingHealEvent`，只作用于实际治疗；伤害吸收不经过治疗事件。
+- 魔力：见上表；另有附魔台接入 —— 在 `EnchantmentMenu` 计算费用和实际抽取附魔时，
+  把玩家等级对应的附魔能力并入物品附魔能力；满级 +15（钻石基础 10 → 25）。
+  附魔能力是整数，每级 0.75 四舍五入到整数（满级正好 15）。
+- 魅力：村民 `startTrading` 后对本次购买主成本按配置折扣调价；停止交易时原版会重置价格。
+  当前适配普通村民；流浪商人价格机制不同，未在本次范围。
+
+所有 AttributeModifier 都只加在临时修正上，不直接改基础属性；玩家死亡重生/切换维度/配置重载后重新应用。
 
 森罗物语 1.20.1 仍使用 `forge:` 标签名；本模组的语义标签同时包含 `c:` 与 `forge:` 的可选引用，
 数据包目录使用 1.20.1 的 `tags/items`（复数）路径。
