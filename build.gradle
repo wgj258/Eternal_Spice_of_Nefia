@@ -1,0 +1,176 @@
+plugins {
+    id 'java'
+    id 'idea'
+    id 'net.neoforged.moddev' version '2.0.147'
+}
+
+version = mod_version
+group = mod_group_id
+base { archivesName = mod_id }
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+repositories {
+    maven { url = 'https://neoforged.forgecdn.net/releases' }
+    maven { url = 'https://neoforged.forgecdn.net/mojang-meta' }
+    maven { url = 'https://maven.aliyun.com/repository/public/' }
+    maven { url = 'https://maven.aliyun.com/repository/central/' }
+    mavenCentral()
+    // Optional compat mods are pulled from public Maven repositories instead of being
+    // committed to this repository. They are third-party works, so they are downloaded
+    // on demand for compilation and never bundled into the published jar.
+    maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
+    maven {
+        name = 'CurseMaven'
+        url = 'https://www.cursemaven.com'
+        content { includeGroup 'curse.maven' }
+    }
+}
+
+neoFormRuntime {
+    verbose = true
+    // javac 21 has a reproducible failure writing one vanilla package-info class on this setup;
+    // ECJ produces working game artifacts. The mod sources are compiled with the same compiler.
+    useEclipseCompiler = true
+}
+
+repositories.each { repo ->
+    if (repo instanceof MavenArtifactRepository && repo.url.toString().contains('maven.neoforged.net')) {
+        repo.url = uri('https://neoforged.forgecdn.net/releases')
+    }
+}
+
+neoForge {
+    version = project.neo_version
+    runs {
+        client {
+            client()
+            if (project.hasProperty('uiCheck')) {
+                systemProperty 'nefya.uiCheck', 'true'
+                programArguments.addAll '--quickPlaySingleplayer', 'nefya_ui_test'
+            }
+        }
+        server { server() }
+        compatCheck {
+            server()
+            gameDirectory = project.file('run-compat')
+            systemProperty 'nefya.compatCheck', 'true'
+            if (project.hasProperty('auditFoods')) systemProperty 'nefya.auditFoods', 'true'
+        }
+        gameTestServer {
+            type = 'gameTestServer'
+            systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
+        }
+        data {
+            data()
+            programArguments.addAll '--mod', mod_id, '--all', '--output', file('src/generated/resources/').absolutePath, '--existing', file('src/main/resources/').absolutePath
+        }
+        configureEach {
+            systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
+        }
+    }
+    mods {
+        "${mod_id}" { sourceSet sourceSets.main }
+    }
+}
+
+sourceSets.main.resources { srcDir 'src/generated/resources' }
+
+tasks.named('processResources', ProcessResources).configure {
+    var replaceProperties = [
+            minecraft_version: minecraft_version,
+            minecraft_version_range: '[1.21.1,1.21.2)',
+            neo_version: neo_version,
+            neo_version_range: '[21.1.80,)',
+            loader_version_range: '[4,)',
+            mod_id: mod_id, mod_name: mod_name, mod_license: mod_license,
+            mod_version: mod_version, mod_authors: mod_authors, mod_description: mod_description,
+    ]
+    inputs.properties replaceProperties
+    filesMatching(['META-INF/neoforge.mods.toml', 'pack.mcmeta']) {
+        expand replaceProperties + [project: project]
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+}
+
+tasks.withType(Test).configureEach { enabled = false }
+
+configurations {
+    ecjCompiler
+}
+
+dependencies {
+    ecjCompiler 'org.eclipse.jdt:ecj:3.40.0'
+
+    // Optional compatibility targets are compiled against their real jars, never bundled.
+    // These are downloaded from public Maven repositories, pinned to the exact versions
+    // this project was developed and verified against. TACZ (~65 MB) comes from
+    // CurseMaven because Modrinth's Maven 307-redirects to its CDN and that download
+    // stalls under Gradle. CrockPot is the 1.21.1 "Continued" fork (MIT), which is the
+    // only 1.21.1 line that exists; its published jar is byte-identical to the one this
+    // project was tested with.
+    def compatMods = [
+            'maven.modrinth:farmers-delight:1.21.1-1.3.2',
+            'maven.modrinth:kaleidoscope-cookery:1.7.0-neoforge+mc1.21.1',
+            'maven.modrinth:kaleidoscopetavern:1.2.0-neoforge+mc1.21.1',
+            'curse.maven:TACZ-1028108:10115790',
+            'curse.maven:CrockPot-1839321:10229893',
+    ]
+    compatMods.each { coord -> compileOnly(coord) { transitive = false } }
+
+    // Local override: any jar placed in libs/ is used for compilation as well.
+    compileOnly fileTree(dir: 'libs', include: '*.jar')
+
+    if (project.hasProperty('withCompatMods')) {
+        // Development-only: load the optional cooking mods into GameTest/run game environments.
+        // The devfix copy only removes an unrelated Farmer's Delight datafix mixin whose
+        // lambda name differs under the ECJ-recompiled game artifacts used by this build.
+        compatMods.each { coord ->
+            if (!coord.contains('farmers-delight')) runtimeOnly(coord) { transitive = false }
+        }
+        runtimeOnly fileTree(dir: 'libs', include: '*.jar', exclude: ['farmersdelight-*.jar'])
+        runtimeOnly fileTree(dir: 'devruntime', include: '*.jar')
+    }
+}
+
+def ecjOutputDir = layout.buildDirectory.dir('classes/java/main')
+def ecjSources = fileTree('src/main/java') { include '**/*.java' }
+
+tasks.register('compileModWithEcj', JavaExec) {
+    group = 'build'
+    description = 'Compiles the mod sources with Eclipse ECJ against the NeoForge artifacts.'
+    dependsOn 'createMinecraftArtifacts'
+    classpath = configurations.ecjCompiler
+    mainClass = 'org.eclipse.jdt.internal.compiler.batch.Main'
+    inputs.files(ecjSources)
+    inputs.files(configurations.compileClasspath)
+    outputs.dir(ecjOutputDir)
+    doFirst {
+        delete(ecjOutputDir)
+        mkdir(ecjOutputDir)
+        args(
+                '-21', '-proc:none', '-nowarn', '-encoding', 'UTF-8',
+                '-d', ecjOutputDir.get().asFile.absolutePath,
+                '-classpath', configurations.compileClasspath.asPath
+        )
+        args(ecjSources.files.collect { it.absolutePath })
+    }
+}
+
+// The stock javac compile task cannot read the ECJ-generated game class files.
+tasks.named('compileJava') { enabled = false }
+tasks.named('classes') { dependsOn tasks.named('compileModWithEcj') }
+
+jar {
+    // GameTests and their template are development-only and need not ship.
+    exclude 'com/nefya/eternalrecipe/gametest/**'
+    exclude 'data/nefya_eternal_recipe/structure/**'
+}

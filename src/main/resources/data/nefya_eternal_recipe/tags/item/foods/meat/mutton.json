@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:mutton",
+    "minecraft:cooked_mutton",
+    { "id": "#c:foods/raw_mutton", "required": false },
+    { "id": "#c:foods/cooked_mutton", "required": false }
+  ]
+}

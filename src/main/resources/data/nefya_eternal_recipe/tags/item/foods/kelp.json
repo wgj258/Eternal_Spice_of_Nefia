@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:kelp",
+    "minecraft:dried_kelp",
+    { "id": "#c:foods/kelp", "required": false },
+    { "id": "#c:crops/kelp", "required": false }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "nefya_eternal_recipe:item/eternal_recipe"
+  }
+}

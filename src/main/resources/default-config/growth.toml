@@ -1,0 +1,73 @@
+# 玩家八项食养属性的成长与每级加成
+# 每项属性初始 0 级，默认最高 20 级；points_per_level 是升到下一级所需的食养点。
+# bonuses 下是该属性每一级提供的被动加成。修改后 /nefya reload 即可应用。
+
+[growth.strength]
+max_level = 20
+points_per_level = 10000
+[growth.strength.bonuses]
+# 每级近战直接伤害 +1.5%（作用于最终近战攻击伤害）。
+attack_damage_percent = 1.5
+
+[growth.constitution]
+max_level = 20
+points_per_level = 10000
+[growth.constitution.bonuses]
+# 每级盔甲韧性 +0.5。
+armor_toughness = 0.5
+
+[growth.dexterity]
+max_level = 20
+points_per_level = 10000
+[growth.dexterity.bonuses]
+# 每级移动速度 +1%。
+movement_speed_percent = 1.0
+
+[growth.perception]
+max_level = 20
+points_per_level = 10000
+[growth.perception.bonuses]
+# 每级玩家远程投射物伤害 +1.5%（箭、弩箭、投掷三叉戟等）。
+projectile_damage_percent = 1.5
+
+[growth.learning]
+max_level = 20
+points_per_level = 10000
+[growth.learning.bonuses]
+# 每级原版经验球/经验获取 +2%；不会放大食养点。
+xp_gain_percent = 2.0
+
+[growth.willpower]
+max_level = 20
+points_per_level = 10000
+[growth.willpower.bonuses]
+# 每级实际受到的治疗 +1.5%；伤害吸收不算治疗。
+healing_received_percent = 1.5
+
+[growth.magic]
+max_level = 20
+points_per_level = 10000
+[growth.magic.bonuses]
+# 每级最大魔力 +2.5%（乘算最终最大魔力）；附魔能力 +0.75；铁魔法全法术强度 +0.5%。
+# 未安装任何魔法模组时，附魔能力仍然生效。
+max_mana_percent = 2.5
+enchantment_power = 0.75
+iron_spell_power_percent = 0.5
+
+[growth.charisma]
+max_level = 20
+points_per_level = 10000
+[growth.charisma.bonuses]
+# 每级村民购买价格 -2.5%（负数为折扣）。
+villager_price_percent = -2.5
+
+# ---------------------------------------------------------------------------
+# 默认食材词条表
+#
+# 规则可以写 tag（标签）、item（物品 ID）、regex（对完整物品 ID 做正则匹配）。
+# 同一物品命中多个标签时，每个属性只取最高等级，绝不把同一个属性的多个标签等级相加；
+# 不同属性来自不同标签时会同时生效。例如胡萝卜 = 蔬菜(学习1) + 胡萝卜(感知2)。
+# 标签内部定义在 data/nefya_eternal_recipe/tags/item/foods/ 下。
+# 可选的 priority 默认值：标签 0、正则 10、单个物品 100；高优先级覆盖同一属性的低优先级结果。
+# 数据包还能在 data/<命名空间>/nefya_eternal_recipe/foods/*.json 添加同结构规则。
+# ---------------------------------------------------------------------------

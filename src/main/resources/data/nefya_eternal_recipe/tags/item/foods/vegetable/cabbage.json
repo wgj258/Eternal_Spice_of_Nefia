@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "#c:foods/cabbage", "required": false },
+    { "id": "#c:crops/cabbage", "required": false },
+    { "id": "#c:vegetables/cabbage", "required": false }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:wheat",
+    { "id": "#c:crops/wheat", "required": false },
+    { "id": "#c:dough", "required": false },
+    { "id": "#c:foods/dough", "required": false },
+    { "id": "#c:foods/dough/wheat", "required": false },
+    { "id": "#c:flours/wheat", "required": false },
+    { "id": "kaleidoscope_cookery:raw_noodles", "required": false }
+  ]
+}

@@ -1,0 +1,218 @@
+# ---------------------------------------------------------------------------
+# 默认食材词条表
+#
+# 规则可以写 tag（标签）、item（物品 ID）、regex（对完整物品 ID 做正则匹配）。
+# 同一物品命中多个标签时，每个属性只取最高等级，绝不把同一个属性的多个标签等级相加；
+# 不同属性来自不同标签时会同时生效。例如胡萝卜 = 蔬菜(学习1) + 胡萝卜(感知1)。
+# 标签内部定义在 data/nefya_eternal_recipe/tags/item/foods/ 下。
+# 可选的 priority 默认值：标签 0、正则 10、单个物品 100；高优先级覆盖同一属性的低优先级结果。
+# 数据包还能在 data/<命名空间>/nefya_eternal_recipe/foods/*.json 添加同结构规则。
+# 单人世界的主机也可以在教程书的“模组设置”中搜索并编辑本文件里的规则。
+# ---------------------------------------------------------------------------
+[[foods]]
+tag = 'nefya_eternal_recipe:foods/meat/chicken'
+levels = { dexterity = 3, strength = 1, constitution = 1 }
+
+[[foods]]
+tag = 'nefya_eternal_recipe:foods/meat/fish'
+levels = { perception = 3, dexterity = 1, learning = 1 }
+
+[[foods]]
+tag = 'nefya_eternal_recipe:foods/egg'
+levels = { strength = 2, constitution = 2, learning = 1 }
+
+[[foods]]
+tag = 'nefya_eternal_recipe:foods/meat/pork'
+levels = { strength = 2, constitution = 3 }
+
+[[foods]]
+tag = 'nefya_eternal_recipe:foods/meat/beef'
+levels = { strength = 3, constitution = 2 }
+
+[[foods]]
+tag = 'nefya_eternal_recipe:foods/meat/mutton'
+levels = { constitution = 3, learning = 1, strength = 1 }
+
+[[foods]]
+tag = 'nefya_eternal_recipe:foods/meat/rabbit'
+levels = { dexterity = 3, strength = 1, constitution = 1 }
+
+[[foods]]
+tag = 'nefya_eternal_recipe:foods/vegetable'
+levels = { learning = 1 }
+
+[[foods]]
+tag = 'nefya_eternal_recipe:foods/fruit'
+levels = { charisma = 1 }
+
+[[foods]]
+tag = 'nefya_eternal_recipe:foods/carrot'
+levels = { perception = 1 }
+
+[[foods]]
+tag = 'nefya_eternal_recipe:foods/potato'
+levels = { willpower = 1 }
+
+[[foods]]
+tag = 'nefya_eternal_recipe:foods/beetroot'
+levels = { magic = 1 }
+
+[[foods]]
+tag = 'nefya_eternal_recipe:foods/wheat'
+levels = { constitution = 1 }
+
+[[foods]]
+tag = 'nefya_eternal_recipe:foods/pumpkin'
+levels = { strength = 1 }
+
+[[foods]]
+tag = 'nefya_eternal_recipe:foods/sugar_cane'
+levels = { magic = 1 }
+
+[[foods]]
+tag = 'nefya_eternal_recipe:foods/melon'
+levels = { magic = 1 }
+
+[[foods]]
+tag = 'nefya_eternal_recipe:foods/apple'
+levels = { magic = 1 }
+
+[[foods]]
+tag = 'nefya_eternal_recipe:foods/sweet_berry'
+levels = { magic = 1 }
+
+[[foods]]
+tag = 'nefya_eternal_recipe:foods/glow_berry'
+levels = { magic = 1 }
+
+[[foods]]
+tag = 'nefya_eternal_recipe:foods/cocoa_bean'
+levels = { magic = 3 }
+
+[[foods]]
+tag = 'nefya_eternal_recipe:foods/mushroom'
+levels = { magic = 1 }
+
+[[foods]]
+tag = 'nefya_eternal_recipe:foods/mushroom/red'
+levels = { dexterity = 3 }
+
+[[foods]]
+tag = 'nefya_eternal_recipe:foods/mushroom/brown'
+levels = { perception = 3 }
+
+[[foods]]
+tag = 'nefya_eternal_recipe:foods/milk'
+levels = { constitution = 1, strength = 1, magic = 1, perception = 1, dexterity = 1, charisma = 1, learning = 1 }
+
+[[foods]]
+tag = 'nefya_eternal_recipe:foods/cactus'
+levels = { willpower = 3 }
+
+[[foods]]
+tag = 'nefya_eternal_recipe:foods/kelp'
+levels = { perception = 1 }
+
+[[foods]]
+tag = 'nefya_eternal_recipe:foods/nether_wart'
+levels = { learning = 3 }
+
+[[foods]]
+tag = 'nefya_eternal_recipe:foods/crimson_fungus'
+levels = { strength = 3 }
+
+[[foods]]
+tag = 'nefya_eternal_recipe:foods/warped_fungus'
+levels = { dexterity = 3 }
+
+[[foods]]
+tag = 'nefya_eternal_recipe:foods/chorus_fruit'
+levels = { perception = 3 }
+
+# ---------------------------------------------------------------------------
+# 细分蔬菜 / 水果与特殊食材
+# 细分规则先写入对应属性，再与上一节通用大类词条合并；同属性取高。
+# ---------------------------------------------------------------------------
+[[foods]]
+tag = 'nefya_eternal_recipe:foods/vegetable/cabbage'
+levels = { perception = 1 }
+
+[[foods]]
+tag = 'nefya_eternal_recipe:foods/vegetable/onion'
+levels = { strength = 1 }
+
+# 番茄的专属学习 Lv3 覆盖通用蔬菜的学习 Lv1。
+[[foods]]
+tag = 'nefya_eternal_recipe:foods/vegetable/tomato'
+priority = 1
+levels = { learning = 3 }
+
+[[foods]]
+tag = 'nefya_eternal_recipe:foods/vegetable/chili'
+levels = { magic = 1 }
+
+[[foods]]
+tag = 'nefya_eternal_recipe:foods/fruit/grape'
+levels = { magic = 1 }
+
+[[foods]]
+tag = 'nefya_eternal_recipe:foods/vegetable/lettuce'
+levels = { perception = 1 }
+
+[[foods]]
+tag = 'nefya_eternal_recipe:foods/grain/rice'
+levels = { perception = 1 }
+
+[[foods]]
+tag = 'nefya_eternal_recipe:foods/caterpillar'
+levels = { strength = 9, constitution = 6 }
+
+# 糖与黏液球不是可食用成品，但作为食材仍会向成品菜贡献这些词条。
+[[foods]]
+tag = 'nefya_eternal_recipe:foods/sugar'
+levels = { magic = 3 }
+
+[[foods]]
+tag = 'nefya_eternal_recipe:foods/slime_ball'
+levels = { charisma = 3 }
+
+[[foods]]
+tag = 'nefya_eternal_recipe:foods/bone'
+levels = { constitution = 2 }
+
+[[foods]]
+tag = 'nefya_eternal_recipe:foods/flower'
+levels = { perception = 1 }
+
+# 克罗克炖锅作物：保留通用蔬菜的学习1，并各追加一项不高于 Lv1 的专属词条。
+[[foods]]
+tag = 'nefya_eternal_recipe:foods/vegetable/garlic'
+levels = { strength = 1 }
+
+[[foods]]
+tag = 'nefya_eternal_recipe:foods/vegetable/eggplant'
+levels = { constitution = 1 }
+
+[[foods]]
+tag = 'nefya_eternal_recipe:foods/vegetable/corn'
+levels = { dexterity = 1 }
+
+[[foods]]
+tag = 'nefya_eternal_recipe:foods/vegetable/asparagus'
+levels = { perception = 1 }
+
+# ---------------------------------------------------------------------------
+# 负面词条
+# 负数按 V(|等级|) × 饱食效率扣减对应食养点（最低为 0）；可能使玩家降级。
+# ---------------------------------------------------------------------------
+[[foods]]
+item = 'minecraft:rotten_flesh'
+levels = { dexterity = -2, perception = -2, magic = -2, willpower = 4 }
+
+[[foods]]
+item = 'minecraft:spider_eye'
+levels = { magic = -2, learning = -2, dexterity = -2, perception = 4 }
+
+# 数据包也可以写黑名单，使匹配的物品不采用固定词条。示例：
+# [[blacklist]]
+# regex = '^examplemod:.*_debug_.*$'

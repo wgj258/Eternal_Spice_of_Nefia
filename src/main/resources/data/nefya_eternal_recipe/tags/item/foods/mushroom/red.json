@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:red_mushroom",
+    { "id": "#forge:mushrooms/red", "required": false }
+  ]
+}

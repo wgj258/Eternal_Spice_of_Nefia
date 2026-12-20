@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:pumpkin",
+    { "id": "#c:crops/pumpkin", "required": false },
+    { "id": "farmersdelight:pumpkin_slice", "required": false }
+  ]
+}

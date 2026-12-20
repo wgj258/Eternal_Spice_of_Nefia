@@ -1,0 +1,21 @@
+# 奈菲亚之永恒的食谱 · 1.21.1 NeoForge
+# 配置文件已拆分为 config/nefya_eternal_recipe/ 下的四个 TOML 文件；本文件管理基础设置。
+# 修改后进入游戏/服务器执行 /nefya reload 可重新读取并同步给所有在线玩家。
+# 单人世界的主机也可以在教程书的“模组设置”页直接修改这里的显示开关、美食家开关和食物词条上限。
+
+schema = 6
+
+[general]
+# 单项食物词条的最高等级；默认 Lv15。词条达到这个上限时，提示中的文字会变成实时流动的彩虹色。
+# 各等级的数值 V(n) 由 values.toml 的公式按这个上限自动生成，无需手填等级表。
+food_level_cap = 15
+# 至少有多少个带有效食养词条的食材单位参与，才按加算规则升阶。
+min_food_inputs = 2
+
+[display]
+# 是否用 Elin 形态词描述食物词条（默认开启）。关闭后显示直观描述，如 [魔力Lv1]。
+elin_description = true
+# 在 Elin 描述后同时附加直观属性名，如 [Lv15 丝般口感(力量)]；默认关闭。
+show_intuitive_description = false
+# 美食家成长系统（默认开启）。关闭后所有食物特性立即可见；可随时在配置文件或教程书中重新开启。
+gourmet_system = true

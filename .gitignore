@@ -1,0 +1,21 @@
+.gradle/
+build/
+run/
+run-compat/
+run-data/
+.idea/
+*.iml
+.mcstudio/
+
+# ---- Optional compat mod jars ----
+# Third-party mod jars. They are NOT redistributable, so they are not tracked. Gradle
+# downloads the pinned versions automatically (see build.gradle "compatMods"), so libs/
+# is only needed if you want to compile against local copies instead.
+libs/
+
+# Development-only patched copy of a third-party jar, regenerated locally, never published.
+devruntime/
+
+# ---- Local build logs / temporary evidence ----
+*.log
+!docs/**/*.log

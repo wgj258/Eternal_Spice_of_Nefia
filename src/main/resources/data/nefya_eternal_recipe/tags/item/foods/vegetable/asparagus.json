@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "#c:crops/asparagus", "required": false },
+    { "id": "#c:vegetables/asparagus", "required": false },
+    { "id": "#forge:crops/asparagus", "required": false },
+    { "id": "#forge:vegetables/asparagus", "required": false }
+  ]
+}

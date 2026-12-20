@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "#c:fruits/grapes", "required": false },
+    { "id": "kaleidoscope_tavern:green_grape", "required": false },
+    { "id": "kaleidoscope_tavern:gold_grape", "required": false },
+    { "id": "kaleidoscope_tavern:ice_grape", "required": false }
+  ]
+}
