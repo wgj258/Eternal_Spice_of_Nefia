@@ -1,0 +1,22 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.nefia.eternalspice.mixin",
+  "refmap": "eternal_spice_of_nefia.refmap.json",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "AbstractCookingRecipeMixin",
+    "BlockItemPlacementMixin",
+    "BlockDropResourcesMixin",
+    "CraftingResultPreviewMixin",
+    "CakeBlockMixin",
+    "EnchantmentHelperMixin",
+    "EnchantmentMenuMixin",
+    "PlayerEatMixin",
+    "SingleItemRecipeMixin",
+    "VillagerDiscountMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

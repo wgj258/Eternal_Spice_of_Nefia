@@ -1,6 +1,6 @@
 # 玩家八项食养属性的成长与每级加成
 # 每项属性初始 0 级，默认最高 20 级；points_per_level 是升到下一级所需的食养点。
-# bonuses 下是该属性每一级提供的被动加成。修改后 /nefya reload 即可应用。
+# bonuses 下是该属性每一级提供的被动加成。修改后 /nefia reload 即可应用。
 
 [growth.strength]
 max_level = 20
@@ -67,7 +67,7 @@ villager_price_percent = -2.5
 # 规则可以写 tag（标签）、item（物品 ID）、regex（对完整物品 ID 做正则匹配）。
 # 同一物品命中多个标签时，每个属性只取最高等级，绝不把同一个属性的多个标签等级相加；
 # 不同属性来自不同标签时会同时生效。例如胡萝卜 = 蔬菜(学习1) + 胡萝卜(感知2)。
-# 标签内部定义在 data/nefya_eternal_recipe/tags/item/foods/ 下。
+# 标签内部定义在 data/eternal_spice_of_nefia/tags/item/foods/ 下。
 # 可选的 priority 默认值：标签 0、正则 10、单个物品 100；高优先级覆盖同一属性的低优先级结果。
-# 数据包还能在 data/<命名空间>/nefya_eternal_recipe/foods/*.json 添加同结构规则。
+# 数据包还能在 data/<命名空间>/eternal_spice_of_nefia/foods/*.json 添加同结构规则。
 # ---------------------------------------------------------------------------

@@ -32,8 +32,8 @@ minecraft {
             property 'mixin.env.remapRefMap', 'true'
             property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
             if (project.hasProperty('uiCheck')) {
-                property 'nefya.uiCheck', 'true'
-                args '--quickPlaySingleplayer', 'nefya_ui_test'
+                property 'nefia.uiCheck', 'true'
+                args '--quickPlaySingleplayer', 'nefia_ui_test'
             }
             mods { "${mod_id}" { source sourceSets.main } }
         }
@@ -42,8 +42,8 @@ minecraft {
             args '--nogui'
             property 'forge.logging.console.level', 'info'
             if (project.hasProperty('compatCheck')) {
-                property 'nefya.compatCheck', 'true'
-                if (project.hasProperty('auditFoods')) property 'nefya.auditFoods', 'true'
+                property 'nefia.compatCheck', 'true'
+                if (project.hasProperty('auditFoods')) property 'nefia.auditFoods', 'true'
             }
             mods { "${mod_id}" { source sourceSets.main } }
         }
@@ -144,7 +144,7 @@ tasks.named('jar', Jar).configure {
         ])
     }
     finalizedBy 'reobfJar'
-    exclude 'com/nefya/eternalrecipe/gametest/**'
+    exclude 'com/nefia/eternalspice/gametest/**'
     // GameTest templates are development-only. 1.20.1 reads data/<ns>/structures (plural).
-    exclude 'data/nefya_eternal_recipe/structures/**'
+    exclude 'data/eternal_spice_of_nefia/structures/**'
 }

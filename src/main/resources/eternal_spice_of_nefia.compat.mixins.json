@@ -1,0 +1,29 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.nefia.eternalspice.mixin.compat",
+  "refmap": "eternal_spice_of_nefia.refmap.json",
+  "compatibilityLevel": "JAVA_17",
+  "plugin": "com.nefia.eternalspice.mixin.OptionalCompatMixinPlugin",
+  "mixins": [
+    "farmersdelight.CookingPotRecipeMixin",
+    "farmersdelight.CuttingBoardRecipeMixin",
+    "farmersdelight.FeastBlockMixin",
+    "farmersdelight.PieBlockMixin",
+    "crockpot.CrockpotCookingRecipeMixin",
+    "kaleidoscopecookery.BaseRecipeMixin",
+    "kaleidoscopecookery.CandiedSkewerBlockMixin",
+    "kaleidoscopecookery.ChoppingBoardBlockEntityMixin",
+    "kaleidoscopecookery.FoodBiteBlockMixin",
+    "kaleidoscopecookery.MillstoneBlockEntityMixin",
+    "kaleidoscopecookery.PlateBlockMixin",
+    "kaleidoscopecookery.StackableFoodBlockMixin",
+    "kaleidoscopecookery.StockpotBlockEntityMixin",
+    "kaleidoscopecookery.TeapotRecipeMixin",
+    "kaleidoscopetavern.BarrelRecipeMixin",
+    "kaleidoscopetavern.ShakerRecipeMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

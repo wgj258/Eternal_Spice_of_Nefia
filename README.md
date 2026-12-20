@@ -1,7 +1,11 @@
-# 奈菲亚之永恒的食谱 — Minecraft 1.20.1 Forge
+# 奈菲亚永恒调味 — Minecraft 1.20.1 Forge
 
 把「艾琳的食物长期养成」带进《我的世界》：用食材词条、动态成品与永久食养成长，
 让每一次烹饪和进食都有长期意义。
+
+> 名称致敬两个作品：
+> **Eternal League of Nefia**（Elona 的全称，八项食养属性即沿用其属性体系）
+> 与 **The Spice of Life**（生活调味料，以饮食多样性为核心机制的模组）。
 
 - 运行环境：Minecraft **1.20.1** + Forge **47.4.28**（Java 17）
 - 许可证：**MIT**（见 [LICENSE](LICENSE)）
@@ -17,7 +21,7 @@
 ./gradlew.bat build
 ```
 
-产物：`build/libs/nefya_eternal_recipe-0.1.0-forge+mc1.20.1.jar`
+产物：`build/libs/eternal_spice_of_nefia-0.1.0-forge+mc1.20.1.jar`
 
 ### 可选联动模组（自动下载，无需手动准备）
 
@@ -37,7 +41,7 @@ Modrinth Maven / CurseMaven 下载：
 已实测：清空 Gradle 缓存且删除 `libs/` 的全新环境下，`compileJava` 约 7 分钟可完成。
 
 如果你有本地副本，放进 `libs/` 即可，本地 jar 与远程坐标同时参与编译，互不冲突。
-若你完全不需要兼容层，可以删除 `src/main/java/com/nefya/eternalrecipe/mixin/compat/`、
+若你完全不需要兼容层，可以删除 `src/main/java/com/nefia/eternalspice/mixin/compat/`、
 `compat/CompatSelfCheck.java`、`compat/tacz/`，并从两个 mixin 配置里移除对应条目，
 再删掉 `build.gradle` 里的 `compatMods` 列表即可完全离线构建。
 
@@ -46,9 +50,9 @@ Modrinth Maven / CurseMaven 下载：
 ## 已移植内容
 
 - 八项食养属性、FoodData 有符号词条、动态成品菜、衰减/厌食、美食家进度与提示。
-- schema 6 的四文件配置文件夹、旧版配置迁移、值表/成长/效率表、`nefya_eternal_recipe:foods/*` 数据包规则。
+- schema 6 的四文件配置文件夹、旧版配置迁移、值表/成长/效率表、`eternal_spice_of_nefia:foods/*` 数据包规则。
 - 教程书 7 页、游戏内编辑食材词条、设置页、作弊指令：
-  `/nefya attribute <players> set|add|reset|get ...`、`/nefya gourmet <players> set <count>`。
+  `/spice attribute <players> set|add|reset|get ...`、`/spice gourmet <players> set <count>`。
 - 食养属性/附魔/村民折扣等接入与动态成品菜预览、吃下/放置/取出/掉落流程。
 - **1.21.1 Data Components → 1.20.1 ItemStack NBT**：原 `ModComponents` 组件改为集中 NBT 读写适配器，
   数据随物品栈持久化、同步和复制，不依赖组件注册。
@@ -92,7 +96,7 @@ Modrinth Maven / CurseMaven 下载：
   另外针对“放下后食用”增加了实际交互回归：真实煎锅配方产出的填馅南瓜方块、KSC 一盘包子经 `useOn`
   放置后，取份、吃下均通过；回归同时覆盖 **生存与创造模式**。
   `production-selfcheck-persistence.log` 另记录了一次完整保存/重进世界后放置快照仍能正确取份、吃下的验证。
-  旧存档中如果物品本身已经没有 `nefya_food_natures`（例如修复前做出的 5 个包子和无词条填馅南瓜方块），
+  旧存档中如果物品本身已经没有 `nefia_food_natures`（例如修复前做出的 5 个包子和无词条填馅南瓜方块），
   说明它从未带过动态数据；这类旧物品需要重新烹饪/制作，不能凭放置恢复。
 - **创造模式放置修复**：1.20.1 `BlockItem.place` 在创造模式（instabuild）不会执行 `ItemStack.shrink(1)`，
   原先挂在 `shrink` 上的重定向因此从未运行，导致创造世界放置方块食物时不会保存快照。现在改为在
@@ -130,12 +134,12 @@ Modrinth Maven / CurseMaven 下载：
 
 ## 客户端走查
 
-`-PuiCheck` 启动开发客户端（`runClient -PuiCheck`，仅开发用，`--quickPlaySingleplayer nefya_ui_test`）
+`-PuiCheck` 启动开发客户端（`runClient -PuiCheck`，仅开发用，`--quickPlaySingleplayer nefia_ui_test`）
 自动渲染教程书 7 页、食材词条编辑器、真实 tooltip 路径与宿主设置回写，并逐页截图。
-本轮 7 页 + 编辑器 + tooltip 全部正常，截图见 `verification/nefya_guide_page_*.png`、
-`verification/nefya_food_editor.png`，日志见 `verification/client-uicheck.log`。
+本轮 7 页 + 编辑器 + tooltip 全部正常，截图见 `verification/nefia_guide_page_*.png`、
+`verification/nefia_food_editor.png`，日志见 `verification/client-uicheck.log`。
 
-测试实例中的 `nefya_port_check` 是重新创建的测试世界。为让现有 1.20.1 测试实例能加载 Crockpot 1.1.1，
+测试实例中的 `nefia_port_check` 是重新创建的测试世界。为让现有 1.20.1 测试实例能加载 Crockpot 1.1.1，
 测试环境额外安装了 JEI/JEED/MezzConfig，并移除了测试副本 Crockpot jar 中无用的 Create 标签条目；
 同时为避免现有 Oculus 与 Java 21 的启动崩溃，测试实例中 Oculus 暂时处于 `.disabled` 状态。
 发布 jar 本身不包含上述测试环境修补。

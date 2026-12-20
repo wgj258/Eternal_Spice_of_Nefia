@@ -11,4 +11,4 @@ plugins {
     id 'org.gradle.toolchains.foojay-resolver-convention' version '0.8.0'
 }
 
-rootProject.name = 'nefya_eternal_recipe_1_20_1'
+rootProject.name = 'eternal_spice_of_nefia_1_20_1'
