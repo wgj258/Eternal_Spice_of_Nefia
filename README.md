@@ -1,6 +1,10 @@
-# 奈菲亚之永恒的食谱
+# 奈菲亚永恒调味
 
 把 Elin 的“食物长期养成属性”带进《我的世界》的 **1.21.1 NeoForge** 模组。
+
+> 名称致敬两个作品：
+> **Eternal League of Nefia**（Elona 的全称，八项食养属性即沿用其属性体系）
+> 与 **The Spice of Life**（生活调味料，以饮食多样性为核心机制的模组）。
 
 - 运行环境：Minecraft **1.21.1** + NeoForge **21.1.268**（JDK 21）
 - 许可证：**MIT**（见 [LICENSE](LICENSE)）
@@ -16,18 +20,18 @@
 - 轻微、有上限的被动成长；每项默认 20 级、每级 10000 食养点。平时不会自然衰减，但负面词条会扣减食养点并可能降级。
 - 数据驱动的食物词条表：标签、单个物品 ID、完整物品 ID 正则；同一属性取最高值，不因多个标签叠级，不同属性可来自不同标签。
 - 食养点默认由 `V(n)=110×n×1.1^(n-1)` 自动生成到当前词条上限（默认 Lv15）并配合饱食度效率表；结算按本次**实际恢复的饥饿值** `Δh`，不用饱和度。负数词条按 `V(|等级|) × 效率` 扣减，食养点最低为 0。
-- 动态成品菜：结果物品仍是原模组物品，只在原物品栈上附加自定义 Data Component `nefya_eternal_recipe:food_natures`。
+- 动态成品菜：结果物品仍是原模组物品，只在原物品栈上附加自定义 Data Component `eternal_spice_of_nefia:food_natures`。
 - 固定食材永远优先，且固定食材不会写入动态数据；未登记食材的食物按中性处理，不猜测、不报错。
 - 多食材逐属性加等级，单项绝对值默认封顶 Lv15；按最终等级重查 `V(n)`，没有额外 ×1.10 乘区。单个可食用输入不升阶。
 - 负面词条、腐肉导致的 8 分钟厌食症，以及只在动作栏显示的低饱食度着色提示（不进入聊天栏、不弹标题）。
-- 食养指南道具“奈菲亚之永恒的食谱”：右键或按默认快捷键 `G` 打开七页中世纪书籍界面。目录按“食养 / 成长 / 其他”分组并加粗小标题，可点击条目跳转；悬停条目会变色并在前面显示原版羽毛贴图；箭头按钮翻页，左上弯曲箭头返回目录，右上火漆封蜡叉号关闭。七页为目录、食养进度、词条点数与饱食效率、每级加成·一、每级加成·二、美食家成长、模组设置。原“核心规则”和“负面词条与提示”页已整体删除。
+- 食养指南道具“奈菲亚永恒调味”：右键或按默认快捷键 `G` 打开七页中世纪书籍界面。目录按“食养 / 成长 / 其他”分组并加粗小标题，可点击条目跳转；悬停条目会变色并在前面显示原版羽毛贴图；箭头按钮翻页，左上弯曲箭头返回目录，右上火漆封蜡叉号关闭。七页为目录、食养进度、词条点数与饱食效率、每级加成·一、每级加成·二、美食家成长、模组设置。原“核心规则”和“负面词条与提示”页已整体删除。
 - “模组设置”页允许单人/LAN 主机在游戏内开关 Elin 描述、附加直观属性名、美食家系统并 ±1 调整食物词条上限；改动立即写入配置并同步给所有在线玩家。远程客户端只读。页面上的“编辑食材词条”还能搜索物品 ID 或 `#标签`，直接编辑 `foods.toml` 中包括默认规则在内的八项词条；支持修改原规则、给某物品新建最高优先级规则，也支持新建标签规则。
 - 教程书生存获得方式：无序合成 **书 + 面包**。快捷键可在原版按键设置中重绑定，无需持有实体书即可打开。
 - 服务端权威配置 + 自定义网络同步：客户端界面和提示使用服务器下发的当前快照。
 - 食物词条逐条分行显示为 `[魔力Lv1]` 这类方括号标签，八项属性各有独立颜色；达到配置中食物词条上限（默认 Lv15）的词条会变为实时流动的彩虹渐变色，等级上限改为多少就在多少级触发。
 - 描述风格可在配置选择：默认 Elin 形态描述（如 `[Lv9 丝般口感]`），可同时附直观属性名（如 `[Lv9 丝般口感(力量)]`）；关闭 Elin 后显示直观描述（如 `[力量Lv9]`）。创造模式玩家始终看到直观描述。
 - 美食家成长：按不同食物物品 ID 计数，吃第 1/5/10/15 种各解锁前 1/2/3/全部特性；15 种后强制叠加直观词。称号依次为无名者、贪食者、料理人、美食家、美食猎人；进度可在教程书查看，关闭美食家系统时所有特性直接可见。生存模式且美食家尚未完全解锁时，提示末尾会写明“还有 N 条未知特性”；玩家属性升级和美食家称号提升会播放原版经验升级音效。
-- 作弊指令：`/nefya attribute <players> set|add <属性> <数值>`、`... reset [属性]`、`... get <属性>` 和 `/nefya gourmet <players> set <已吃种数>`（均需权限 2）。可精确设置测试用的食养属性等级或美食家进度。
+- 作弊指令：`/spice attribute <players> set|add <属性> <数值>`、`... reset [属性]`、`... get <属性>` 和 `/spice gourmet <players> set <已吃种数>`（均需权限 2）。可精确设置测试用的食养属性等级或美食家进度。
 - 可选联动：铁魔法（最大魔力、全法术强度）、新生魔艺（最大魔力）、TACZ（感知的远程伤害加成同样作用于枪械直接命中）、Crockpot 1.1.1（炖锅四格输入动态快照与作物词条）；缺失时其余功能照常工作。
 
 ## 构建
@@ -38,7 +42,7 @@
 ./gradlew.bat build
 ```
 
-产物在 `build/libs/nefya_eternal_recipe-0.1.0.jar`。
+产物在 `build/libs/eternal_spice_of_nefia-0.1.0.jar`。
 
 ### 可选联动模组（自动下载，无需手动准备）
 
@@ -67,7 +71,7 @@ Modrinth Maven / CurseMaven 下载：
 
 ## 配置
 
-首次启动会生成 `config/nefya_eternal_recipe/` 文件夹（服务器目录下的 `config/`，开发环境为 `run/config/`）。
+首次启动会生成 `config/eternal_spice_of_nefia/` 文件夹（服务器目录下的 `config/`，开发环境为 `run/config/`）。
 配置按用途分成四个带中文注释的 TOML 文件：
 
 - `settings.toml`：`schema = 6`；`[general] food_level_cap = 15`、`min_food_inputs = 2`；`[display]` 的 `elin_description`、`show_intuitive_description`、`gourmet_system` 三个开关。
@@ -78,7 +82,7 @@ Modrinth Maven / CurseMaven 下载：
 ### 教程书内编辑设置
 
 教程书目录的“其他 → 模组设置”新增设置页。**只有单人世界或局域网主机能修改**：可以开关 Elin 描述、附加直观属性名、美食家系统，并微调食物词条等级上限（每次 ±1，上限硬限制 127）。
-设置修改会立即写回 `settings.toml`、重新加载规则并同步给该世界的所有在线玩家；远程联机客户端会看到同样的页面但按钮不可用，只能由主机修改。其余数值仍请编辑配置文件夹后执行 `/nefya reload`。
+设置修改会立即写回 `settings.toml`、重新加载规则并同步给该世界的所有在线玩家；远程联机客户端会看到同样的页面但按钮不可用，只能由主机修改。其余数值仍请编辑配置文件夹后执行 `/spice reload`。
 
 ### 游戏内编辑食材词条
 
@@ -96,16 +100,16 @@ Modrinth Maven / CurseMaven 下载：
 需要权限等级 2（单机需开启作弊）：
 
 ```text
-/nefya attribute <targets> set <attribute> <level>
-/nefya attribute <targets> add <attribute> <delta>
-/nefya attribute <targets> reset [attribute]
-/nefya attribute <targets> get <attribute>
-/nefya gourmet <targets> set <distinct_count>
+/spice attribute <targets> set <attribute> <level>
+/spice attribute <targets> add <attribute> <delta>
+/spice attribute <targets> reset [attribute]
+/spice attribute <targets> get <attribute>
+/spice gourmet <targets> set <distinct_count>
 ```
 
 `attribute` 是 `strength / constitution / dexterity / perception / learning / willpower / magic / charisma`。`set` 会换成对应的食养点，等级会限制在 0 到该属性的 `max_level`；`add` 在当前等级上增减并截断。`gourmet` 设置已品尝食物种数，用于测试 1/5/10/15 阈值及美食家称号。
 
-首次升级到本版本时，旧的 `config/nefya_eternal_recipe.toml` 会自动拆分成上述四个文件：旧单文件保留为 `nefya_eternal_recipe.toml.v4.bak`，之前版本的 `.v1/.v2/.v3.bak` 也保留；旧默认 `food_level_cap=9` 会升为新的默认 `15`，旧默认等级表改由公式生成，用户自定义的等级/成长/词条值会保留。已经在使用上一版 schema5 配置文件夹的，会自动追加本轮新增的 6 条默认规则并把 `settings.toml` 的 schema 升到 6；`settings.toml`/`foods.toml` 的旧版本分别留为 `.v5.bak`。`schema` 现在为 6。
+首次升级到本版本时，旧的 `config/eternal_spice_of_nefia.toml` 会自动拆分成上述四个文件：旧单文件保留为 `eternal_spice_of_nefia.toml.v4.bak`，之前版本的 `.v1/.v2/.v3.bak` 也保留；旧默认 `food_level_cap=9` 会升为新的默认 `15`，旧默认等级表改由公式生成，用户自定义的等级/成长/词条值会保留。已经在使用上一版 schema5 配置文件夹的，会自动追加本轮新增的 6 条默认规则并把 `settings.toml` 的 schema 升到 6；`settings.toml`/`foods.toml` 的旧版本分别留为 `.v5.bak`。`schema` 现在为 6。
 
 默认优先级：标签 0、正则 10、单个物品 100。同一属性先比优先级，再看等级；高优先级规则可以覆盖低优先级结果。
 `regex` 对完整物品 ID 做 `matches()`（整个 ID 匹配）。例如：
@@ -124,23 +128,23 @@ priority = 100
 改完配置后在游戏内执行（需要 OP 权限）：
 
 ```text
-/nefya reload
+/spice reload
 ```
 
 它重新读取 TOML、刷新所有在线玩家的属性修正，并广播新的规则/进度快照。
 提示会发到命令执行者；其他客户端静默更新数值，不需要改本地文件。
 
-迁移旧 `schema = 1/2/3` 时仍会先补齐缺失的新默认规则、把旧的默认作物 Lv2 降为 Lv1，并补上 `[display]`；再拆分为新文件夹。`/nefya reload` 也会触发检查。
+迁移旧 `schema = 1/2/3` 时仍会先补齐缺失的新默认规则、把旧的默认作物 Lv2 降为 Lv1，并补上 `[display]`；再拆分为新文件夹。`/spice reload` 也会触发检查。
 
 ### 数据包规则
 
 在任意已启用数据包的
-`data/<命名空间>/nefya_eternal_recipe/foods/` 下放 JSON：
+`data/<命名空间>/eternal_spice_of_nefia/foods/` 下放 JSON：
 
 ```json
 {
   "foods": [
-    { "tag": "nefya_eternal_recipe:foods/fruit", "levels": { "charisma": 2 } },
+    { "tag": "eternal_spice_of_nefia:foods/fruit", "levels": { "charisma": 2 } },
     { "regex": "^mymod:.*_stew$", "levels": { "constitution": 3 } }
   ],
   "blacklist": [
@@ -151,7 +155,7 @@ priority = 100
 
 执行原版 `/reload`（或重启）会重新读取数据包规则并重新同步。数据包规则与 TOML 默认规则合并；
 按上面的优先级规则覆盖。默认语义标签位于 jar 内
-`data/nefya_eternal_recipe/tags/item/foods/`，可以检查或由数据包继续扩展。
+`data/eternal_spice_of_nefia/tags/item/foods/`，可以检查或由数据包继续扩展。
 
 ## 默认食物表
 
@@ -251,7 +255,7 @@ priority = 100
 - 美食家系统按**不同物品 ID**记录吃过的食物；`nutrition > 0` 的食物吃完后计入，包括腐肉、蛋糕/派/碗装菜的直接啃食和厌食症期间吃下的食物。不同配料生成的同名菜品仍算一种食物。
 - 称号与可见条数：吃 0 种为 **无名者**（0 条）；1–4 种为 **贪食者**（前 1 条）；5–9 种为 **料理人**（前 2 条）；10–14 种为 **美食家**（前 3 条）；15+ 为 **美食猎人**（全部条数，并强制附加直观词）。前 N 条按力量、体质、灵巧、感知、学习、意志、魔力、魅力顺序过滤掉 Lv0 后取最前 N 个；负数词条也参与这个顺序。
 - 美食猎人阶段在 Elin 描述开启时同时显示两者，例如 `[Lv9 丝般口感(力量)]`（即使 `show_intuitive_description` 默认关闭）；若 `elin_description=false`，只显示直观词。
-- `[display] gourmet_system=false` 时关闭隐藏：所有食物词条立即可见；Elin/直观风格仍按前两项配置。教程书的美食家页会写明“美食家系统已关闭，所有食物的全部特性立即可见。若要开启，请在配置文件的 [display] 中把 gourmet_system 改为 true 并重载。”把 `gourmet_system` 改回 `true` 后 `/nefya reload` 即可恢复。
+- `[display] gourmet_system=false` 时关闭隐藏：所有食物词条立即可见；Elin/直观风格仍按前两项配置。教程书的美食家页会写明“美食家系统已关闭，所有食物的全部特性立即可见。若要开启，请在配置文件的 [display] 中把 gourmet_system 改为 true 并重载。”把 `gourmet_system` 改回 `true` 后 `/spice reload` 即可恢复。
 - 美食家进度保存在玩家持久数据中，随死亡重生保留；教程书第 6 页只显示当前称号、已吃种数、下一阶段门槛、当前可见特性数量和系统开关提示，不再显示解锁方式说明。吃下新的食物使称号从无名者晋级为贪食者、料理人、美食家或美食猎人时，播放原版经验升级音效。
 - 食养进度页把属性名称加粗；“进度”和“累计”按列对齐。进度分数数值按完成比例从红色经金色渐变到绿色，满级显示绿色“MAX/已满级”。
 - “词条点数与饱食效率”页不显示 `V(n)` 数值表或效率分档表，只用三句通俗说明：食物词条等级越高获得食养点越多、肚子越饿时进食获得食养点越多、多个有效食材共同烹饪才会合并词条而单个食材不升阶。
@@ -293,7 +297,7 @@ priority = 100
 
 本轮修复的非标准路径：
 
-- **非食用中间产物**：`FoodStacks` 现在除可食用成品外，也允许 `nefya_eternal_recipe:food_carriers` 中的物品保存动态快照；
+- **非食用中间产物**：`FoodStacks` 现在除可食用成品外，也允许 `eternal_spice_of_nefia:food_carriers` 中的物品保存动态快照；
   该标签包含森罗物语 `stuffed_dough_food`、`raw_zongzi`、`raw_bamboo_tube_rice` 等生料，以及农夫乐事 `#feasts`/`#pies`、
   森罗物语盘装菜和原版蛋糕类载体。碗、工具等普通非食物输出仍不写入。
 - **汤锅牛奶底**：`StockpotInput` 的牛奶汤底 `minecraft:milk` 会以虚拟的 `Items.MILK_BUCKET` 词条参与合并并计入有效食材单位。
@@ -326,7 +330,7 @@ priority = 100
 ./gradlew.bat runClient -PuiCheck
 ```
 
-开发环境已升到 NeoForge **21.1.268**（与测试实例一致，Crockpot 需要 21.1.265+）。`-PwithCompatMods` 在开发运行时加入 `libs/` 中的可选模组（包括本轮的 TACZ/Crockpot jar；它们只是 compileOnly/开发运行依赖，不会打进发布 jar）。`-PuiCheck` 会使用 `run/saves/nefya_ui_test` 快速单人并
+开发环境已升到 NeoForge **21.1.268**（与测试实例一致，Crockpot 需要 21.1.265+）。`-PwithCompatMods` 在开发运行时加入 `libs/` 中的可选模组（包括本轮的 TACZ/Crockpot jar；它们只是 compileOnly/开发运行依赖，不会打进发布 jar）。`-PuiCheck` 会使用 `run/saves/nefia_ui_test` 快速单人并
 自动打开七页指南、保存截图后退出；运行前请先把一个可正常进入的单人存档复制到该目录（开发验证时使用
 了测试实例中的存档副本）。
 

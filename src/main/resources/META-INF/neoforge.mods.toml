@@ -3,10 +3,10 @@ loaderVersion = "${loader_version_range}"
 license = "${mod_license}"
 
 [[mixins]]
-config = "nefya_eternal_recipe.mixins.json"
+config = "eternal_spice_of_nefia.mixins.json"
 
 [[mixins]]
-config = "nefya_eternal_recipe.compat.mixins.json"
+config = "eternal_spice_of_nefia.compat.mixins.json"
 
 [[mods]]
 modId = "${mod_id}"
