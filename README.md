@@ -41,7 +41,7 @@
 ./gradlew.bat build
 ```
 
-产物在 `build/libs/eternal_spice_of_nefia-0.2.0.jar`。
+产物在 `build/libs/eternal_spice_of_nefia-0.2.1.jar`。
 
 ## 联动模组
 

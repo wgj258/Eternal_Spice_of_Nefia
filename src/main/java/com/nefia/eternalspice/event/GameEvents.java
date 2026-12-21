@@ -27,6 +27,8 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.CakeBlock;
+import net.minecraft.world.level.block.CandleCakeBlock;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingHealEvent;
@@ -219,6 +221,14 @@ public final class GameEvents {
         BlockPos pos = event.getPos();
         FoodData stored = PlacedFoodData.getAt(level, pos);
         if (stored.isEmpty()) return;
+        // Eating a candle cake replaces it with a partly eaten CakeBlock and then calls the
+        // 3-arg dropResources for the candle. That drop must not consume the meal snapshot:
+        // the remaining cake slices still need it. A normally broken candle cake leaves air
+        // (or another block) at pos, so it still releases and clears the snapshot below.
+        if (event.getState().getBlock() instanceof CandleCakeBlock
+                && level.getBlockState(pos).getBlock() instanceof CakeBlock) {
+            return;
+        }
         for (ItemEntity drop : event.getDrops()) {
             ItemStack stack = drop.getItem();
             if (!FoodStacks.isFoodCarrier(stack)) continue;
