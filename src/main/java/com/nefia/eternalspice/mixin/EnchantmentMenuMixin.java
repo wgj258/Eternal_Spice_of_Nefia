@@ -1,20 +1,21 @@
 package com.nefia.eternalspice.mixin;
 
+import com.nefia.eternalspice.core.EnchantmentBonusContext;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.EnchantmentMenu;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.enchantment.EnchantmentInstance;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import java.util.List;
+import java.util.function.BiConsumer;
 
 @Mixin(EnchantmentMenu.class)
 public abstract class EnchantmentMenuMixin {
@@ -27,25 +28,23 @@ public abstract class EnchantmentMenuMixin {
         this.nefia$owner = inventory.player;
     }
 
-    @Inject(method = "slotsChanged", at = @At("HEAD"))
-    private void nefia$enterSlots(Container container, CallbackInfo ci) {
-        EnchantmentBonusContext.enter(this.nefia$owner);
+    /*
+     * Both places that compute costs/enchantments wrap the whole ContainerLevelAccess.execute
+     * call. The context therefore covers every EnchantmentHelper call inside the lambda and is
+     * released in EnchantmentBonusContext.run's finally block on both normal and exceptional
+     * exits. (Injecting at HEAD/RETURN only covers the normal return path and leaks the owner.)
+     */
+    @Redirect(method = "slotsChanged", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/inventory/ContainerLevelAccess;execute(Ljava/util/function/BiConsumer;)V"))
+    private void nefia$runSlotsWithOwner(ContainerLevelAccess access, BiConsumer<Level, BlockPos> action,
+                                        Container container) {
+        EnchantmentBonusContext.run(this.nefia$owner, () -> access.execute(action));
     }
 
-    @Inject(method = "slotsChanged", at = @At("RETURN"))
-    private void nefia$leaveSlots(Container container, CallbackInfo ci) {
-        EnchantmentBonusContext.leave();
-    }
-
-    @Inject(method = "getEnchantmentList", at = @At("HEAD"))
-    private void nefia$enterList(ItemStack stack, int slot, int cost,
-                                 CallbackInfoReturnable<List<EnchantmentInstance>> cir) {
-        EnchantmentBonusContext.enter(this.nefia$owner);
-    }
-
-    @Inject(method = "getEnchantmentList", at = @At("RETURN"))
-    private void nefia$leaveList(ItemStack stack, int slot, int cost,
-                                 CallbackInfoReturnable<List<EnchantmentInstance>> cir) {
-        EnchantmentBonusContext.leave();
+    @Redirect(method = "clickMenuButton", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/inventory/ContainerLevelAccess;execute(Ljava/util/function/BiConsumer;)V"))
+    private void nefia$runClickWithOwner(ContainerLevelAccess access, BiConsumer<Level, BlockPos> action,
+                                         Player player, int slot) {
+        EnchantmentBonusContext.run(this.nefia$owner, () -> access.execute(action));
     }
 }

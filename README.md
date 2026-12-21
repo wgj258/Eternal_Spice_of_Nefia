@@ -25,7 +25,7 @@
 ./gradlew.bat build
 ```
 
-产物：`build/libs/eternal_spice_of_nefia-0.2.0-forge+mc1.20.1.jar`
+产物：`build/libs/eternal_spice_of_nefia-0.2.1-forge+mc1.20.1.jar`
 
 ### 可选联动模组
 

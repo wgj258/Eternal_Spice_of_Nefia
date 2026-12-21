@@ -5,58 +5,40 @@ import com.nefia.eternalspice.placed.PlacedFoodData;
 import com.nefia.eternalspice.registry.ModComponents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * Captures FOOD_NATURES on a successfully placed BlockItem into the per-level placed-food
- * sidecar. We deliberately do NOT hook ItemStack.shrink here: 1.20.1 BlockItem.place skips
- * shrink(1) in creative mode (instabuild), so a shrink-based capture silently does nothing
- * for creative players. Remember the pre-placement stack at HEAD, then commit the snapshot
- * at RETURN only when the placement result consumes the action. This works for both
- * survival (where the stack has already shrunk/emptied) and creative (where it is untouched).
- * Successful placements without a snapshot also clear a stale entry at that position.
+ * sidecar. The hook runs when {@code placeBlock} returns true, which is the success path of
+ * {@code BlockItem.place} for both survival and creative players (creative skips shrink(1), so a
+ * shrink-based capture would miss it). Successful placements without a snapshot also clear a
+ * stale entry at that position.
+ *
+ * <p>The hook is completely stateless. BlockItem is a shared singleton and the same instance is
+ * used by the client's placement prediction and by the integrated server thread; the previous
+ * HEAD/RETURN implementation kept the pending stack, position and level in instance fields, so a
+ * client-side HEAD could clear the fields between the server's HEAD and RETURN and silently drop
+ * the snapshot. It was also wrong for a re-entrant placement. Reading the context and the
+ * pre-shrink stack from this method's own arguments avoids all shared state. The context passed
+ * to placeBlock is the result of {@code updatePlacementContext()}, so its clicked position is the
+ * final one.</p>
  */
 @Mixin(BlockItem.class)
 public abstract class BlockItemPlacementMixin {
-    @Unique
-    private ItemStack nefia$placingStack = ItemStack.EMPTY;
-    @Unique
-    private BlockPos nefia$placingPos;
-    @Unique
-    private ServerLevel nefia$placingLevel;
-
-    @Inject(method = "place", at = @At("HEAD"))
-    private void nefia$rememberFoodToPlace(BlockPlaceContext context,
-                                           CallbackInfoReturnable<InteractionResult> cir) {
-        nefia$placingStack = ItemStack.EMPTY;
-        nefia$placingPos = null;
-        nefia$placingLevel = null;
-        if (context.getLevel() instanceof ServerLevel level) {
-            nefia$placingStack = context.getItemInHand().copy();
-            nefia$placingPos = context.getClickedPos();
-            nefia$placingLevel = level;
-        }
-    }
-
-    @Inject(method = "place", at = @At("RETURN"))
-    private void nefia$capturePlacedFood(BlockPlaceContext context,
-                                         CallbackInfoReturnable<InteractionResult> cir) {
-        ServerLevel level = nefia$placingLevel;
-        BlockPos pos = nefia$placingPos;
-        ItemStack stack = nefia$placingStack;
-        nefia$placingStack = ItemStack.EMPTY;
-        nefia$placingPos = null;
-        nefia$placingLevel = null;
-        InteractionResult result = cir.getReturnValue();
-        if (level == null || pos == null || result == null || !result.consumesAction()) return;
+    @Inject(method = "placeBlock", at = @At("RETURN"))
+    private void nefia$capturePlacedFood(BlockPlaceContext context, BlockState state,
+                                         CallbackInfoReturnable<Boolean> cir) {
+        if (!cir.getReturnValueZ()) return;
+        if (!(context.getLevel() instanceof ServerLevel level)) return;
+        BlockPos pos = context.getClickedPos();
+        ItemStack stack = context.getItemInHand();
         FoodData data = ModComponents.get(stack);
         PlacedFoodData.put(level, pos, data == null ? FoodData.EMPTY : data);
     }

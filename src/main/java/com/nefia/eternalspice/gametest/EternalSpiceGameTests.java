@@ -9,6 +9,7 @@ import com.nefia.eternalspice.config.Rules;
 import com.nefia.eternalspice.core.FoodData;
 import com.nefia.eternalspice.core.ElinDescriptions;
 import com.nefia.eternalspice.core.Nutrient;
+import com.nefia.eternalspice.core.EnchantmentBonusContext;
 import com.nefia.eternalspice.player.ActionBarHints;
 import com.nefia.eternalspice.player.PlayerNutrition;
 import com.nefia.eternalspice.player.GourmetProgress;
@@ -40,6 +41,7 @@ import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.TransientCraftingContainer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.CakeBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -965,6 +967,247 @@ public final class EternalSpiceGameTests {
         Network.syncRulesToAll(helper.getLevel().getServer());
         helper.assertTrue(true, "network sync must skip players without a live channel");
         helper.succeed();
+    }
+
+    @GameTest(template = "simple", timeoutTicks = 200)
+    public static void candleCakeKeepsSnapshotAfterFirstSlice(GameTestHelper helper) {
+        EternalSpiceOfNefia.LOGGER.info("GameTest start: candleCakeKeepsSnapshotAfterFirstSlice");
+        ServerLevel level = helper.getLevel();
+        BlockPos relative = new BlockPos(1, 1, 1);
+        BlockPos target = helper.absolutePos(relative);
+        level.setBlockAndUpdate(target.below(), Blocks.STONE.defaultBlockState());
+        level.setBlockAndUpdate(target, Blocks.CANDLE_CAKE.defaultBlockState());
+        FoodData cakeData = FoodData.builder().set(Nutrient.STRENGTH, 1).build();
+        PlacedFoodData.put(level, target, cakeData);
+        Player player = helper.makeMockSurvivalPlayer();
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        player.getFoodData().setFoodLevel(5);
+        BlockHitResult hit = new BlockHitResult(Vec3.atBottomCenterOf(target), Direction.UP, target, false);
+
+        InteractionResult first = level.getBlockState(target).use(level, player, InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(first.consumesAction(), "the first candle-cake slice should be eaten");
+        helper.assertTrue(level.getBlockState(target).is(Blocks.CAKE)
+                        && level.getBlockState(target).getValue(CakeBlock.BITES) == 1,
+                "eating a candle cake leaves a once-bitten normal cake");
+        helper.assertTrue(cakeData.equals(PlacedFoodData.getAt(level, target)),
+                "dropping the candle must not clear the remaining cake's sidecar snapshot");
+
+        long[] afterFirst = PlayerNutrition.getPoints(player);
+        InteractionResult second = level.getBlockState(target).use(level, player, InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(second.consumesAction(), "the remaining cake slices should still be edible");
+        long[] afterSecond = PlayerNutrition.getPoints(player);
+        helper.assertTrue(afterSecond[Nutrient.STRENGTH.ordinal()] > afterFirst[Nutrient.STRENGTH.ordinal()],
+                "the second slice must still award the stored food data after the candle was dropped");
+
+        for (int i = 0; i < 5; i++) {
+            level.getBlockState(target).use(level, player, InteractionHand.MAIN_HAND, hit);
+        }
+        helper.assertTrue(level.getBlockState(target).isAir(), "the final slice removes the cake block");
+        helper.assertTrue(PlacedFoodData.getAt(level, target).isEmpty(),
+                "the snapshot is cleared when the last slice is eaten");
+
+        // Breaking a candle cake (as opposed to eating it) must still release and clear the
+        // snapshot: at drop time the block is already air, not a partially eaten CakeBlock.
+        level.setBlockAndUpdate(target, Blocks.CANDLE_CAKE.defaultBlockState());
+        PlacedFoodData.put(level, target, cakeData);
+        BlockState candleState = level.getBlockState(target);
+        level.setBlockAndUpdate(target, Blocks.AIR.defaultBlockState());
+        Block.dropResources(candleState, level, target);
+        boolean candleDropped = false;
+        for (ItemEntity drop : helper.getEntities(EntityType.ITEM, relative, 3.0D)) {
+            if (drop.getItem().is(Items.CANDLE)) {
+                candleDropped = true;
+                drop.discard();
+            }
+        }
+        helper.assertTrue(candleDropped, "breaking a candle cake still drops its candle");
+        helper.assertTrue(PlacedFoodData.getAt(level, target).isEmpty(),
+                "breaking a candle cake still clears its sidecar entry");
+        helper.succeed();
+    }
+
+    /**
+     * Forge 1.20.1's 3-arg and 4-arg Block.dropResources overloads build their loot list
+     * without going through the 7-arg overload which used to be the only hooked one.
+     */
+    @GameTest(template = "simple", timeoutTicks = 200)
+    public static void shortDropResourceOverloadsClearSidecar(GameTestHelper helper) {
+        EternalSpiceOfNefia.LOGGER.info("GameTest start: shortDropResourceOverloadsClearSidecar");
+        ServerLevel level = helper.getLevel();
+        FoodData marker = FoodData.builder().set(Nutrient.MAGIC, 2).build();
+        for (int variant = 0; variant < 2; variant++) {
+            BlockPos relative = new BlockPos(1, 1, variant == 0 ? 1 : 3);
+            BlockPos pos = helper.absolutePos(relative);
+            level.setBlockAndUpdate(pos, Blocks.CARROTS.defaultBlockState());
+            PlacedFoodData.put(level, pos, marker);
+            BlockState state = level.getBlockState(pos);
+            level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+            if (variant == 0) {
+                Block.dropResources(state, level, pos);
+            } else {
+                Block.dropResources(state, level, pos, (net.minecraft.world.level.block.entity.BlockEntity) null);
+            }
+            boolean found = false;
+            for (ItemEntity drop : helper.getEntities(EntityType.ITEM, relative, 3.0D)) {
+                if (drop.getItem().is(Items.CARROT)) {
+                    found = true;
+                    drop.discard();
+                }
+            }
+            helper.assertTrue(found, "the " + (variant == 0 ? "3-arg" : "4-arg")
+                    + " dropResources overload must still drop the crop loot");
+            helper.assertTrue(PlacedFoodData.getAt(level, pos).isEmpty(),
+                    "the " + (variant == 0 ? "3-arg" : "4-arg")
+                            + " dropResources overload must clear the sidecar entry");
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "simple")
+    public static void enchantmentBonusContextIsReleasedOnException(GameTestHelper helper) {
+        EternalSpiceOfNefia.LOGGER.info("GameTest start: enchantmentBonusContextIsReleasedOnException");
+        Player player = helper.makeMockSurvivalPlayer();
+        long[] points = new long[Nutrient.COUNT];
+        points[Nutrient.MAGIC.ordinal()] = 50000L;
+        player.getPersistentData().putLongArray(EternalSpiceOfNefia.MOD_ID, points);
+        helper.assertTrue(EnchantmentBonusContext.currentBonus() == 0,
+                "there is no enchantment bonus without an active context");
+        int[] inside = {-1};
+        boolean thrown = false;
+        try {
+            EnchantmentBonusContext.run(player, () -> {
+                inside[0] = EnchantmentBonusContext.currentBonus();
+                throw new IllegalStateException("intentional test failure inside the context");
+            });
+        } catch (IllegalStateException expected) {
+            thrown = true;
+        }
+        helper.assertTrue(thrown, "an exception inside the action must still propagate");
+        helper.assertTrue(inside[0] > 0, "the owner's Magic level must boost the cost inside the context");
+        helper.assertTrue(EnchantmentBonusContext.currentBonus() == 0,
+                "an exception must not leave the thread-local enchantment owner/depth behind");
+
+        int[] afterInner = {-1};
+        try {
+            EnchantmentBonusContext.run(player, () -> {
+                try {
+                    EnchantmentBonusContext.run(player, () -> {
+                        throw new IllegalStateException("inner");
+                    });
+                } catch (IllegalStateException ignored) {
+                    afterInner[0] = EnchantmentBonusContext.currentBonus();
+                }
+                throw new IllegalStateException("outer");
+            });
+        } catch (IllegalStateException expected) {
+            // expected
+        }
+        helper.assertTrue(afterInner[0] > 0, "an inner context restores the outer context when it throws");
+        helper.assertTrue(EnchantmentBonusContext.currentBonus() == 0,
+                "the outer context is also released after the exception");
+        helper.succeed();
+    }
+
+    @GameTest(template = "simple", timeoutTicks = 200)
+    public static void enchantmentMenuComputationClearsContext(GameTestHelper helper) {
+        EternalSpiceOfNefia.LOGGER.info("GameTest start: enchantmentMenuComputationClearsContext");
+        ServerLevel level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 1, 1));
+        Player player = helper.makeMockSurvivalPlayer();
+        long[] points = new long[Nutrient.COUNT];
+        points[Nutrient.MAGIC.ordinal()] = 50000L;
+        player.getPersistentData().putLongArray(EternalSpiceOfNefia.MOD_ID, points);
+        net.minecraft.world.inventory.EnchantmentMenu menu = new net.minecraft.world.inventory.EnchantmentMenu(
+                0, player.getInventory(), ContainerLevelAccess.create(level, pos));
+        menu.getSlot(0).set(new ItemStack(Items.DIAMOND_SWORD));
+        helper.assertTrue(menu.costs[0] > 0,
+                "the enchantment menu computes costs inside the wrapped execute call");
+        helper.assertTrue(EnchantmentBonusContext.currentBonus() == 0,
+                "the menu's wrapped execute call must release the bonus context when it returns");
+        helper.succeed();
+    }
+
+    @GameTest(template = "simple", timeoutTicks = 200)
+    public static void indentedFoodRulesWithCommentsStayEditable(GameTestHelper helper) {
+        EternalSpiceOfNefia.LOGGER.info("GameTest start: indentedFoodRulesWithCommentsStayEditable");
+        Path base = null;
+        try {
+            base = Path.of("nefia-indented-rules-" + System.nanoTime());
+            Path configDir = base.resolve(RuleLoader.CONFIG_DIR_NAME);
+            RuleLoader.loadOrCreate(configDir);
+            Files.writeString(configDir.resolve(RuleLoader.FOODS_FILE), """
+                    # hand-formatted TOML: indented headers, indented keys and trailing comments
+                    [[foods]]
+                    tag = 'eternal_spice_of_nefia:foods/egg'
+                    levels = { strength = 3, constitution = 2, learning = 1 }
+
+                      [[foods]]   # indented header
+                      tag = 'eternal_spice_of_nefia:foods/meat/chicken'   # tag comment
+                      levels = { strength = 2, learning = 1 }   # levels comment
+                    """, StandardCharsets.UTF_8);
+
+            int[] noLevels = new int[Nutrient.COUNT];
+            RuleLoader.updateFoodRuleLevels(configDir, "TAG", "eternal_spice_of_nefia:foods/egg",
+                    noLevels, true);
+            int[] chickenLevels = new int[Nutrient.COUNT];
+            chickenLevels[Nutrient.STRENGTH.ordinal()] = 1;
+            RuleLoader.updateFoodRuleLevels(configDir, "TAG", "eternal_spice_of_nefia:foods/meat/chicken",
+                    chickenLevels, true);
+
+            String edited = Files.readString(configDir.resolve(RuleLoader.FOODS_FILE), StandardCharsets.UTF_8);
+            helper.assertTrue(edited.split("\\[\\[foods\\]\\]", -1).length - 1 == 2,
+                    "editing indented rules must update them in place, not append duplicates");
+            helper.assertTrue(edited.contains("  levels = { strength = 1 }   # levels comment"),
+                    "the indentation and trailing comment of the edited levels line must be preserved");
+            Rules reloaded = RuleLoader.loadOrCreate(configDir);
+            FoodData egg = reloaded.fixedFor(new ItemStack(Items.EGG));
+            helper.assertTrue(egg.isEmpty(), "lowering the indented egg rule to zero must take effect");
+            FoodData chicken = reloaded.fixedFor(new ItemStack(Items.CHICKEN));
+            helper.assertTrue(chicken.get(Nutrient.STRENGTH) == 1 && chicken.get(Nutrient.LEARNING) == 0,
+                    "the indented chicken rule must be lowered rather than shadowed by the old rule");
+        } catch (IOException error) {
+            throw new AssertionError("indented rules test could not use its temporary folder", error);
+        } finally {
+            deleteRecursively(base);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "simple")
+    public static void servingAverageAndRefillCountOnlyDataBearingUnits(GameTestHelper helper) {
+        EternalSpiceOfNefia.LOGGER.info("GameTest start: servingAverageAndRefillCountOnlyDataBearingUnits");
+        FoodData two = FoodData.builder().set(Nutrient.STRENGTH, 2).build();
+        FoodData five = FoodData.builder().set(Nutrient.STRENGTH, 5).build();
+        // The per-serving average is taken over the data-bearing ingredient units:
+        // (2 + 5 + 5) / 3 = 4. A carrier without data never enters validFoods and must not be
+        // used as a divisor; data on a non-carrier ingredient is one of those valid units.
+        FoodData average = averageServingForTest(List.of(two, five, five));
+        helper.assertTrue(average.get(Nutrient.STRENGTH) == 4,
+                "averageServing divides by the number of data-bearing units");
+
+        // Refilling uses the same rule: a data-bearing incoming unit is weighted by the current
+        // count, while an item with no data must not dilute the stored average.
+        FoodData weighted = FoodStacks.combineServing(average, 2, five);
+        helper.assertTrue(weighted.get(Nutrient.STRENGTH) == 4,
+                "(4 * 2 + 5) / 3 = 4.33 -> 4");
+        FoodData noDataRefill = FoodStacks.combineServing(average, 2, FoodData.EMPTY);
+        helper.assertTrue(noDataRefill.equals(average),
+                "refilling with an item that has no data leaves the stored average unchanged");
+        helper.assertTrue(FoodStacks.combineServing(average, 2, null).equals(average),
+                "a null incoming snapshot does not dilute the stored average either");
+        helper.assertTrue(FoodStacks.combineServing(FoodData.EMPTY, 3, five).equals(five),
+                "the first data-bearing refill starts the average");
+        helper.succeed();
+    }
+
+    private static FoodData averageServingForTest(List<FoodData> foods) {
+        try {
+            var method = FoodStacks.class.getDeclaredMethod("averageServing", List.class);
+            method.setAccessible(true);
+            return (FoodData) method.invoke(null, foods);
+        } catch (ReflectiveOperationException error) {
+            throw new AssertionError("FoodStacks.averageServing(List) changed shape", error);
+        }
     }
 
     private static void deleteRecursively(Path path) {

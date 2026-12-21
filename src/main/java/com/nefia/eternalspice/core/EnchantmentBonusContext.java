@@ -1,8 +1,7 @@
-package com.nefia.eternalspice.mixin;
+package com.nefia.eternalspice.core;
 
 import com.nefia.eternalspice.config.Growth;
 import com.nefia.eternalspice.config.RuleManager;
-import com.nefia.eternalspice.core.Nutrient;
 import com.nefia.eternalspice.player.PlayerNutrition;
 import net.minecraft.world.entity.player.Player;
 
@@ -17,20 +16,31 @@ public final class EnchantmentBonusContext {
     private EnchantmentBonusContext() {
     }
 
-    public static void enter(Player player) {
-        if (player == null) return;
+    /**
+     * Runs one enchantment-table computation with the player bound on this thread and always
+     * restores the previous context. The try/finally is the only place that enters or leaves
+     * the context, so even an exception thrown by another mod (or by broken enchantment data)
+     * can never leave the thread-local depth stuck above zero and pin the player on the
+     * server thread.
+     */
+    public static void run(Player player, Runnable action) {
+        if (player == null) {
+            action.run();
+            return;
+        }
         int depth = DEPTH.get();
         if (depth == 0) PLAYER.set(player);
         DEPTH.set(depth + 1);
-    }
-
-    public static void leave() {
-        int depth = DEPTH.get() - 1;
-        if (depth <= 0) {
-            DEPTH.set(0);
-            PLAYER.remove();
-        } else {
-            DEPTH.set(depth);
+        try {
+            action.run();
+        } finally {
+            int remaining = DEPTH.get() - 1;
+            if (remaining <= 0) {
+                DEPTH.remove();
+                PLAYER.remove();
+            } else {
+                DEPTH.set(remaining);
+            }
         }
     }
 

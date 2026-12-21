@@ -530,18 +530,31 @@ public final class RuleLoader {
     /** Finds simple [[foods]] blocks and the character range of their single-line levels table. */
     private static List<BlockScan> scanFoodBlocks(String content) {
         List<BlockScan> result = new ArrayList<>();
-        Matcher block = Pattern.compile("(?ms)^\\[\\[foods\\]\\]\\R(.*?)(?=^\\[\\[|^\\[[^\\[\\r\\n]+\\]\\R|\\z)")
+        // Hand-edited TOML may indent table headers and keys, and may put a comment after a
+        // value. TOML allows all of it, so the scanner must not require a column-zero header
+        // or a bare line ending (missing a rule here makes the editor append a duplicate and
+        // quietly keep the old, higher levels).
+        Matcher block = Pattern.compile(
+                        "(?ms)^[ \\t]*\\[\\[foods\\]\\][ \\t]*(?:#[^\\r\\n]*)?\\R(.*?)"
+                                + "(?=^[ \\t]*\\[\\[|^[ \\t]*\\[[^\\[\\r\\n]+\\][^\\r\\n]*\\R|\\z)")
                 .matcher(content);
         while (block.find()) {
             String body = block.group(1);
-            Matcher expr = Pattern.compile("(?m)^[ \\t]*(tag|item|regex)[ \\t]*=[ \\t]*(['\"])(.*?)\\2[ \\t]*$")
+            Matcher expr = Pattern.compile(
+                            "(?m)^[ \\t]*(tag|item|regex)[ \\t]*=[ \\t]*(['\"])(.*?)\\2[ \\t]*(?:#[^\\r\\n]*)?$")
                     .matcher(body);
             if (!expr.find()) continue;
-            Matcher levels = Pattern.compile("(?m)^levels[ \\t]*=[ \\t]*\\{([^}]*)\\}[ \\t]*$").matcher(body);
+            Matcher levels = Pattern.compile(
+                            "(?m)^([ \\t]*)levels[ \\t]*=[ \\t]*\\{([^}]*)\\}[ \\t]*(?:#[^\\r\\n]*)?$")
+                    .matcher(body);
             if (!levels.find()) continue;
             int bodyStart = block.start(1);
-            result.add(new BlockScan(bodyStart + levels.start(), expr.group(1), expr.group(3),
-                    bodyStart + levels.start(), bodyStart + levels.end(), levels.group(1)));
+            int levelsStart = bodyStart + levels.start() + levels.group(1).length();
+            // End immediately after '}': indentation, trailing spaces and a trailing comment
+            // belong to the surrounding TOML text and survive the replacement untouched.
+            int levelsEnd = bodyStart + levels.end(2) + 1;
+            result.add(new BlockScan(levelsStart, expr.group(1), expr.group(3),
+                    levelsStart, levelsEnd, levels.group(2)));
         }
         return result;
     }

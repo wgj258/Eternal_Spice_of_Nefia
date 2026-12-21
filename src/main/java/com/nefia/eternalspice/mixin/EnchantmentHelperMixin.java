@@ -1,5 +1,6 @@
 package com.nefia.eternalspice.mixin;
 
+import com.nefia.eternalspice.core.EnchantmentBonusContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import org.spongepowered.asm.mixin.Mixin;

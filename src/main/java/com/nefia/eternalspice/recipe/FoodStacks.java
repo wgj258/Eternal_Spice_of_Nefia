@@ -98,9 +98,11 @@ public final class FoodStacks {
     }
 
     /**
-     * Each non-empty ingredient slot counts as one consumed ingredient unit.
+     * Each ingredient slot that actually carries food data (a fixed rule value or a dynamic
+     * snapshot) counts as one valid unit; plain carriers without data and empty slots do not.
      * Levels are summed per nutrient only once at least minFoodInputs valid units exist,
-     * then capped. Result data is re-read from V(n) only when the dish is eaten.
+     * then capped. Serving plates instead store the per-unit average over the same valid units.
+     * Result data is re-read from V(n) only when the dish is eaten.
      */
     public static void stampFromSlots(ItemStack output, Iterable<ItemStack> ingredientStacks) {
         if (output == null || output.isEmpty()) return;
@@ -118,14 +120,12 @@ public final class FoodStacks {
         }
 
         int validUnits = 0;
-        int servingUnits = 0;
         List<FoodData> validFoods = new ArrayList<>();
         FoodData.Builder summed = FoodData.builder();
         FoodData.Builder strongest = FoodData.builder();
         FoodData only = null;
         for (ItemStack stack : ingredientStacks) {
             if (stack == null || stack.isEmpty()) continue;
-            if (isFoodCarrier(stack)) servingUnits++;
             FoodData data = effective(stack);
             if (data.isEmpty()) continue;
             validUnits++;
@@ -142,10 +142,13 @@ public final class FoodStacks {
             return;
         }
         FoodData result;
-        if (output.is(SERVING_PLATES) && servingUnits > 0) {
+        if (output.is(SERVING_PLATES)) {
             // A plate/platter is unpacked into individual food items. Its carried data is the
             // per-serving average, never the sum of every bun/berry used to assemble the plate.
-            result = averageServing(validFoods, servingUnits);
+            // The divisor is the same validUnits that produced the numerator: a carrier without
+            // any food data must not dilute the average, and data on a non-carrier ingredient
+            // must count as one contributing unit instead of being spread over only the carriers.
+            result = averageServing(validFoods);
         } else if (validUnits >= rules.minFoodInputs) result = summed.build();
         else if (validUnits == 1) result = only.capped(rules.foodLevelCap);
         else result = strongest.build();
@@ -154,12 +157,12 @@ public final class FoodStacks {
         else ModComponents.set(output, result);
     }
 
-    private static FoodData averageServing(List<FoodData> foods, int servingUnits) {
+    private static FoodData averageServing(List<FoodData> foods) {
         FoodData.Builder builder = FoodData.builder();
         for (Nutrient nutrient : Nutrient.ALL) {
             long sum = 0L;
             for (FoodData food : foods) sum += food.get(nutrient);
-            int average = divideRound(sum, servingUnits);
+            int average = divideRound(sum, foods.size());
             if (average != 0) builder.set(nutrient, average);
         }
         return builder.build();
@@ -172,13 +175,20 @@ public final class FoodStacks {
         return value < 0L ? -rounded : rounded;
     }
 
-    /** Weighted per-serving update when a partially eaten plate is refilled with another item. */
+    /**
+     * Weighted per-serving update when a partially eaten plate is refilled with another item.
+     * The weighting uses the same rule as stamping: only an item that actually contributes food
+     * data is a valid serving unit. Refilling with an item that has no data must not dilute the
+     * stored per-serving average, and the very first data-bearing refill starts a fresh average.
+     */
     public static FoodData combineServing(FoodData currentAverage, int currentServings, FoodData incoming) {
+        FoodData current = currentAverage == null ? FoodData.EMPTY : currentAverage;
+        if (incoming == null || incoming.isEmpty()) return current;
+        if (current.isEmpty() || currentServings <= 0) return incoming;
         int newCount = currentServings + 1;
         FoodData.Builder builder = FoodData.builder();
         for (Nutrient nutrient : Nutrient.ALL) {
-            long sum = (long) (currentAverage == null ? 0 : currentAverage.get(nutrient)) * currentServings
-                    + (incoming == null ? 0 : incoming.get(nutrient));
+            long sum = (long) current.get(nutrient) * currentServings + incoming.get(nutrient);
             int average = divideRound(sum, newCount);
             if (average != 0) builder.set(nutrient, average);
         }

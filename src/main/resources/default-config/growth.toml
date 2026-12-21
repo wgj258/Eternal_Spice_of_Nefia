@@ -1,6 +1,6 @@
 # 玩家八项食养属性的成长与每级加成
 # 每项属性初始 0 级，默认最高 20 级；points_per_level 是升到下一级所需的食养点。
-# bonuses 下是该属性每一级提供的被动加成。修改后 /nefia reload 即可应用。
+# bonuses 下是该属性每一级提供的被动加成。修改后 /spice reload 即可应用。
 
 [growth.strength]
 max_level = 20
