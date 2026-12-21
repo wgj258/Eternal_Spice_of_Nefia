@@ -4,6 +4,8 @@
     "minecraft:mutton",
     "minecraft:cooked_mutton",
     { "id": "#c:foods/raw_mutton", "required": false },
-    { "id": "#c:foods/cooked_mutton", "required": false }
+    { "id": "#c:foods/cooked_mutton", "required": false },
+    { "id": "#forge:raw_mutton", "required": false },
+    { "id": "#forge:cooked_mutton", "required": false }
   ]
 }

@@ -3,6 +3,7 @@
   "values": [
     "minecraft:carrot",
     "minecraft:golden_carrot",
-    { "id": "#c:crops/carrot", "required": false }
+    { "id": "#c:crops/carrot", "required": false },
+    { "id": "#forge:crops/carrot", "required": false }
   ]
 }

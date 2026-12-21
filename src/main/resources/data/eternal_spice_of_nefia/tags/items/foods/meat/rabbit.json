@@ -4,6 +4,8 @@
     "minecraft:rabbit",
     "minecraft:cooked_rabbit",
     { "id": "#c:foods/raw_rabbit", "required": false },
-    { "id": "#c:foods/cooked_rabbit", "required": false }
+    { "id": "#c:foods/cooked_rabbit", "required": false },
+    { "id": "#forge:raw_rabbit", "required": false },
+    { "id": "#forge:cooked_rabbit", "required": false }
   ]
 }

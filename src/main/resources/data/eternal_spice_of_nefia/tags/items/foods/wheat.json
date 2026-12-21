@@ -41,6 +41,10 @@
     {
       "id": "#forge:flour/wheat",
       "required": false
+    },
+    {
+      "id": "#forge:crops/wheat",
+      "required": false
     }
   ]
 }

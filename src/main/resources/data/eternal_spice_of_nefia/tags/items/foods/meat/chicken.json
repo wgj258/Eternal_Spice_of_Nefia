@@ -4,6 +4,8 @@
     "minecraft:chicken",
     "minecraft:cooked_chicken",
     { "id": "#c:foods/raw_chicken", "required": false },
-    { "id": "#c:foods/cooked_chicken", "required": false }
+    { "id": "#c:foods/cooked_chicken", "required": false },
+    { "id": "#forge:raw_chicken", "required": false },
+    { "id": "#forge:cooked_chicken", "required": false }
   ]
 }
